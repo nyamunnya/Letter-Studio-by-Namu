@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letter Studio by Namu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Mali:ital,wght@0,400;0,500;0,600;1,400&family=Sarabun:wght@300;400;500;600&family=Sriracha&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FDFBF7;
+      --ink-brown: #4A3F35;
+      --border-soft: #E8DFD5;
+    }
+    body {
+      background-color: var(--bg-cream);
+      color: var(--ink-brown);
+      font-family: 'Sarabun', sans-serif;
+      background-image: radial-gradient(#E5DDD3 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .font-serif-en { font-family: 'Cormorant Garamond', serif; }
+    .font-mali { font-family: 'Mali', cursive; }
+    .font-charm { font-family: 'Charm', cursive; }
+    .font-sriracha { font-family: 'Sriracha', cursive; }
+    .font-sarabun { font-family: 'Sarabun', sans-serif; }
+
+    /* Envelope Animation */
+    .envelope-wrapper {
+      perspective: 1200px;
+    }
+    .flap {
+      transform-origin: top;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.4s;
+    }
+    .envelope-open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .wax-seal {
+      transition: transform 0.5s ease, opacity 0.4s ease;
+    }
+    .envelope-open .wax-seal {
+      transform: scale(0.7);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .letter-card {
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+    .paper-texture {
+      background-color: #FFFDF9;
+      background-image: linear-gradient(to bottom, rgba(210, 195, 180, 0.15) 1px, transparent 1px);
+      background-size: 100% 2.1rem;
+    }
+    .polaroid {
+      background: #FFFFFF;
+      padding: 10px 10px 28px 10px;
+      box-shadow: 0 6px 18px rgba(74, 63, 53, 0.12);
+      border: 1px solid #F0EAE1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar (Hidden on Customer View) -->
+  <header id="navbar" class="hidden bg-white/80 backdrop-blur-md border-b border-[#E8DFD5] sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showView('dashboard')">
+        <span class="text-2xl">✉️</span>
+        <div>
+          <h1 class="font-serif-en text-xl font-semibold tracking-wide text-[#4A3F35]">Letter Studio</h1>
+          <p class="text-[11px] text-[#8C7B6B] -mt-1">by Namu • Owner Workspace</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openEditor()" class="bg-[#D99B9B] hover:bg-[#C98585] text-white text-sm px-4 py-2 rounded-full shadow-sm transition flex items-center gap-1">
+          <span>+ สร้างจดหมายใหม่</span>
+        </button>
+        <button onclick="logout()" class="text-xs text-[#8C7B6B] hover:text-[#4A3F35] px-3 py-2 rounded-full border border-[#E8DFD5] bg-white">
+          ออกจากระบบ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+
+    <!-- 1. LOADING VIEW -->
+    <section id="view-loading" class="min-h-[70vh] flex flex-col items-center justify-center text-center">
+      <div class="text-4xl animate-bounce mb-3">💌</div>
+      <p class="text-sm text-[#8C7B6B]">กำลังจัดเตรียมโต๊ะเขียนจดหมาย...</p>
+    </section>
+
+    <!-- 2. LOGIN VIEW (OWNER ONLY) -->
+    <section id="view-login" class="hidden min-h-[75vh] flex items-center justify-center">
+      <div class="w-full max-w-md bg-white/95 p-8 rounded-3xl shadow-sm border border-[#E8DFD5]">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#F7ECEC] text-2xl mb-3">🕯️</div>
+          <h2 class="font-serif-en text-3xl font-semibold text-[#4A3F35]">Letter Studio</h2>
+          <p class="text-xs text-[#8C7B6B] mt-1">พื้นที่สำหรับเจ้าของร้านเท่านั้น</p>
+        </div>
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-[#6E5E4F] mb-1">อีเมลเจ้าของร้าน</label>
+            <input id="login-email" type="email" required placeholder="name@example.com"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#E8DFD5] bg-[#FDFBF7] text-sm focus:outline-none focus:border-[#D99B9B]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E5E4F] mb-1">รหัสผ่าน</label>
+            <input id="login-password" type="password" required placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#E8DFD5] bg-[#FDFBF7] text-sm focus:outline-none focus:border-[#D99B9B]" />
+          </div>
+          <p id="login-error" class="hidden text-xs text-rose-500 text-center"></p>
+          <button type="submit" id="login-btn"
+            class="w-full py-3 rounded-xl bg-[#9DB4C0] hover:bg-[#89A3B0] text-white font-medium text-sm shadow-sm transition">
+            เข้าสู่ระบบหลังบ้าน
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. DASHBOARD VIEW -->
+    <section id="view-dashboard" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 p-5 rounded-2xl border border-[#E8DFD5]">
+        <div>
+          <h2 class="text-lg font-semibold text-[#4A3F35]">รายการจดหมายทั้งหมด</h2>
+          <p class="text-xs text-[#8C7B6B]">กดคัดลอกลิงก์เพื่อส่งให้ลูกค้าแต่ละคนเปิดอ่านแยกกันได้เลย</p>
+        </div>
+        <div class="text-xs bg-[#F5EFE6] px-3 py-1.5 rounded-full text-[#6E5E4F] self-start sm:self-auto">
+          ทั้งหมด <span id="letter-count" class="font-semibold">0</span> ฉบับ
+        </div>
+      </div>
+
+      <div id="letters-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Cards injected here -->
+      </div>
+    </section>
+
+    <!-- 4. EDITOR VIEW -->
+    <section id="view-editor" class="hidden">
+      <div class="mb-4 flex items-center justify-between">
+        <button onclick="showView('dashboard')" class="text-sm text-[#8C7B6B] hover:text-[#4A3F35] flex items-center gap-1">
+          ← กลับหน้ารวมจดหมาย
+        </button>
+        <span id="editor-mode-badge" class="text-xs px-3 py-1 rounded-full bg-[#EFE9F4] text-[#6B5B7B]">สร้างจดหมายใหม่</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Form Controls -->
+        <div class="lg:col-span-6 bg-white/95 p-6 rounded-3xl border border-[#E8DFD5] space-y-5">
+          <input type="hidden" id="edit-id" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#6E5E4F] mb-1">ชื่อลูกค้า / ผู้รับ (แสดงหน้าซอง)</label>
+              <input id="inp-recipient" type="text" placeholder="เช่น คุณอิงฟ้า / Dear Luna" oninput="updatePreview()"
+                class="w-full px-3.5 py-2 rounded-xl border border-[#E8DFD5] bg-[#FDFBF7] text-sm focus:outline-none focus:border-[#D99B9B]" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#6E5E4F] mb-1">ชื่อผู้ส่ง / นามปากกา</label>
+              <input id="inp-sender" type="text" placeholder="เช่น Namu / จากใจ..." oninput="updatePreview()"
+                class="w-full px-3.5 py-2 rounded-xl border border-[#E8DFD5] bg-[#FDFBF7] text-sm focus:outline-none focus:border-[#D99B9B]" />
+            </div>
+          </div>
+
+          <!-- Envelope Color -->
+          <div>
+            <label class="block text-xs font-medium text-[#6E5E4F] mb-2">เลือกสีซองจดหมายพาสเทล</label>
+            <div class="flex flex-wrap gap-2.5" id="color-options">
+              <!-- Colors injected via JS -->
+            </div>
+          </div>
+
+          <!-- Wax Seal -->
+          <div>
+            <label class="block text-xs font-medium text-[#6E5E4F] mb-2">เลือกตราประทับครั่ง (Wax Seal)</label>
+            <div class="flex flex-wrap gap-2" id="seal-options">
+              <!-- Seals injected via JS -->
+            </div>
+          </div>
+
+          <!-- Font Family -->
+          <div>
+            <label class="block text-xs font-medium text-[#6E5E4F] mb-2">เลือกฟอนต์ลายมือ</label>
+            <select id="inp-font" onchange="updatePreview()"
+              class="w-full px-3.5 py-2 rounded-xl border border-[#E8DFD5] bg-[#FDFBF7] text-sm focus:outline-none">
+              <option value="font-mali">Mali — ลายมือน่ารัก อ่านง่าย ละมุน</option>
+              <option value="font-charm">Charm — ตัวเขียนพริ้วไหว วินเทจ</option>
+              <option value="font-sriracha">Sriracha — ลายมืออบอุ่น เป็นกันเอง</option>
+              <option value="font-sarabun">Sarabun — เรียบหรู สบายตา</option>
+            </select>
+          </div>
+
+          <!-- Message Body -->
+          <div>
+            <label class="block text-xs font-medium text-[#6E5E4F] mb-1">เนื้อหาจดหมาย</label>
+            <textarea id="inp-message" rows="6" placeholder="เขียนข้อความในจดหมายที่นี่..." oninput="updatePreview()"
+              class="w-full px-4 py-3 rounded-2xl border border-[#E8DFD5] bg-[#FDFBF7] text-sm leading-relaxed focus:outline-none focus:border-[#D99B9B]"></textarea>
+          </div>
+
+          <!-- Scrapbook Photos -->
+          <div class="pt-2 border-t border-[#F0EAE1]">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-medium text-[#6E5E4F]">แนบรูปภาพ Scrapbook (สูงสุด 4 รูป)</label>
+              <label class="cursor-pointer text-xs bg-[#E3EDE8] hover:bg-[#D2E2DA] text-[#455A50] px-3 py-1.5 rounded-full transition">
+                + เพิ่มรูปภาพ
+                <input type="file" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden" />
+              </label>
+            </div>
+            <div id="photo-list" class="grid grid-cols-2 gap-2.5">
+              <!-- Uploaded photos preview -->
+            </div>
+          </div>
+
+          <button onclick="saveLetter()" id="save-btn"
+            class="w-full py-3 rounded-2xl bg-[#D99B9B] hover:bg-[#C98585] text-white font-medium text-sm shadow-sm transition">
+            บันทึกจดหมายและสร้างลิงก์
+          </button>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="bg-white/70 p-4 rounded-3xl border border-[#E8DFD5]">
+            <p class="text-xs text-center text-[#8C7B6B] mb-3">ตัวอย่างหน้าซอง & กระดาษจดหมาย</p>
+            <!-- Preview Envelope -->
+            <div id="preview-envelope" class="max-w-sm mx-auto rounded-2xl p-6 shadow-md relative overflow-hidden transition-colors duration-300 border border-black/5">
+              <div class="text-center space-y-2 py-4">
+                <span class="text-[11px] uppercase tracking-widest opacity-60 font-serif-en">For You</span>
+                <h3 id="prev-recipient" class="text-xl font-mali font-semibold">ถึง คุณคนพิเศษ</h3>
+                <div id="prev-seal" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl shadow-md my-3 border-2 border-white/40">
+                  🌸
+                </div>
+                <p id="prev-sender" class="text-xs opacity-75">จาก Namu</p>
+              </div>
+            </div>
+
+            <!-- Preview Paper -->
+            <div class="mt-4 paper-texture rounded-2xl p-6 border border-[#E8DFD5] shadow-inner min-h-[220px]">
+              <p id="prev-body" class="font-mali text-sm whitespace-pre-line leading-8 text-[#4A3F35]">ข้อความจดหมายจะแสดงตรงนี้...</p>
+              <div id="prev-photos" class="mt-6 grid grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CUSTOMER VIEW (PUBLIC READ-ONLY) -->
+    <section id="view-customer" class="hidden min-h-[85vh] flex flex-col items-center justify-center py-6">
+      <div id="customer-not-found" class="hidden text-center bg-white/90 p-8 rounded-3xl border border-[#E8DFD5] max-w-md">
+        <div class="text-4xl mb-3">🥀</div>
+        <h2 class="text-lg font-semibold text-[#4A3F35]">ไม่พบจดหมายฉบับนี้</h2>
+        <p class="text-xs text-[#8C7B6B] mt-1">ลิงก์อาจไม่ถูกต้อง หรือจดหมายถูกลบไปแล้ว</p>
+      </div>
+
+      <div id="customer-stage" class="w-full max-w-lg mx-auto">
+        <!-- Closed / Opening Envelope -->
+        <div id="cust-envelope-box" class="envelope-wrapper cursor-pointer select-none" onclick="openCustomerEnvelope()">
+          <div id="cust-envelope" class="relative rounded-3xl p-8 sm:p-10 shadow-xl border border-black/5 transition-all duration-500 hover:scale-[1.01]">
+            <!-- Top Flap Visual -->
+            <div class="flap absolute top-0 left-0 right-0 h-28 bg-black/5 rounded-t-3xl pointer-events-none"
+              style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+
+            <div class="relative z-10 text-center py-8 space-y-3">
+              <p class="font-serif-en text-xs uppercase tracking-[0.25em] opacity-60">A Special Delivery</p>
+              <h2 id="cust-recipient" class="text-2xl sm:text-3xl font-semibold">ถึง คุณคนพิเศษ</h2>
+
+              <div class="py-4 flex justify-center">
+                <div id="cust-seal" class="wax-seal w-16 h-16 rounded-full flex items-center justify-center text-2xl shadow-lg border-2 border-white/50 animate-pulse">
+                  🌸
+                </div>
+              </div>
+
+              <p id="cust-sender-front" class="text-sm opacity-80">จาก Namu</p>
+              <p id="cust-tap-hint" class="text-[11px] opacity-60 pt-4">✨ แตะที่ซองจดหมายเพื่อเปิดอ่าน ✨</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opened Letter Content -->
+        <div id="cust-letter-paper" class="hidden mt-4 paper-texture rounded-3xl p-6 sm:p-10 shadow-xl border border-[#E8DFD5] letter-card">
+          <div class="flex items-center justify-between border-b border-[#E8DFD5] pb-3 mb-5">
+            <span id="cust-date" class="text-xs text-[#8C7B6B]"></span>
+            <span id="cust-mini-seal" class="text-lg">🌸</span>
+          </div>
+
+          <h3 id="cust-salutation" class="text-lg font-semibold mb-4"></h3>
+          <div id="cust-message" class="whitespace-pre-line leading-8 text-[15px] text-[#4A3F35]"></div>
+
+          <!-- Scrapbook Gallery -->
+          <div id="cust-photos" class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+          <div class="mt-8 pt-4 border-t border-[#E8DFD5] text-right">
+            <p id="cust-signoff" class="text-sm font-medium text-[#6E5E4F]"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. ตั้งค่าการเชื่อมต่อ SUPABASE (นำค่าจาก Notes มาวางแทนที่ด้านล่าง)
+    // ==========================================
+    const SUPABASE_URL = 'https://ompvswhsurjiuowfvxml.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_ygcF7wgpPsQP4VyxRrh2Kg_jQcwKlqL';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ==========================================
+    // 2. ตัวเลือกสีซองจดหมาย & ตราประทับครั่ง
+    // ==========================================
+    const ENVELOPE_COLORS = [
+      { id: 'powder-blue', name: 'ฟ้าพาสเทล', bg: '#DCE8F2', text: '#3B4D5E' },
+      { id: 'dusty-pink', name: 'ชมพูตุ่น', bg: '#F4DFDF', text: '#5E3D3D' },
+      { id: 'cream-ivory', name: 'ครีมวินเทจ', bg: '#F7F1E5', text: '#4A3F35' },
+      { id: 'lavender', name: 'ลาเวนเดอร์', bg: '#E8E2F4', text: '#473E5C' },
+      { id: 'sage-green', name: 'เขียวเซจ', bg: '#DFECE4', text: '#394D41' }
+    ];
+
+    const WAX_SEALS = [
+      { id: 'sakura', icon: '🌸', color: '#D98A9C' },
+      { id: 'heart', icon: '🤍', color: '#C87D7D' },
+      { id: 'star', icon: '✨', color: '#C9A86A' },
+      { id: 'bow', icon: '🎀', color: '#B58EB8' },
+      { id: 'leaf', icon: '🌿', color: '#7D9E8B' },
+      { id: 'moon', icon: '🌙', color: '#7B90A8' }
+    ];
+
+    let selectedColor = ENVELOPE_COLORS[0];
+    let selectedSeal = WAX_SEALS[0];
+    let uploadedPhotos = []; // [{ src, caption }]
+    let currentLetters = [];
+
+    // ==========================================
+    // 3. เริ่มต้นทำงาน & เช็กโหมด (ลูกค้า vs เจ้าของร้าน)
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      initEditorOptions();
+      const params = new URLSearchParams(window.location.search);
+      const letterId = params.get('id');
+
+      if (letterId) {
+        // โหมดลูกค้าเปิดอ่านจดหมาย (ไม่ต้องล็อกอิน)
+        await loadCustomerLetter(letterId);
+      } else {
+        // โหมดเจ้าของร้าน (เช็กสถานะล็อกอิน)
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          document.getElementById('navbar').classList.remove('hidden');
+          await loadDashboard();
+        } else {
+          showView('login');
+        }
+      }
+    });
+
+    function showView(viewName) {
+      ['loading', 'login', 'dashboard', 'editor', 'customer'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 4. ระบบล็อกอิน / ออกจากระบบ
+    // ==========================================
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = 'เข้าสู่ระบบหลังบ้าน';
+
+      if (error) {
+        errEl.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้งนะ';
+        errEl.classList.remove('hidden');
+      } else {
+        document.getElementById('navbar').classList.remove('hidden');
+        await loadDashboard();
+      }
+    }
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      document.getElementById('navbar').classList.add('hidden');
+      showView('login');
+    }
+
+    // ==========================================
+    // 5. หน้า DASHBOARD รวมจดหมาย
+    // ==========================================
+    async function loadDashboard() {
+      showView('loading');
+      const { data, error } = await supabaseClient
+        .from('letters')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        alert('โหลดข้อมูลไม่สำเร็จ: ' + error.message);
+        return;
+      }
+
+      currentLetters = data || [];
+      document.getElementById('letter-count').textContent = currentLetters.length;
+      const grid = document.getElementById('letters-grid');
+      grid.innerHTML = '';
+
+      if (currentLetters.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white/80 rounded-3xl border border-dashed border-[#D8CFC4]">
+            <div class="text-3xl mb-2">✉️</div>
+            <p class="text-sm text-[#6E5E4F]">ยังไม่มีจดหมายในสตูดิโอเลย</p>
+            <button onclick="openEditor()" class="mt-3 text-xs bg-[#D99B9B] text-white px-4 py-2 rounded-full">
+              + สร้างจดหมายฉบับแรก
+            </button>
+          </div>
+        `;
+      } else {
+        currentLetters.forEach(item => {
+          const d = item.data;
+          const colorObj = ENVELOPE_COLORS.find(c => c.id === d.colorId) || ENVELOPE_COLORS[0];
+          const sealObj = WAX_SEALS.find(s => s.id === d.sealId) || WAX_SEALS[0];
+          const dateStr = new Date(item.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+          const card = document.createElement('div');
+          card.className = 'bg-white/95 rounded-2xl p-5 border border-[#E8DFD5] shadow-sm flex flex-col justify-between gap-4';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shadow-inner" style="background:${colorObj.bg}">
+                  ${sealObj.icon}
+                </div>
+                <div>
+                  <h3 class="font-semibold text-[#4A3F35] text-base">${escapeHtml(d.recipient || 'ไม่ระบุผู้รับ')}</h3>
+                  <p class="text-xs text-[#8C7B6B]">จาก: ${escapeHtml(d.sender || '-')} • ${dateStr}</p>
+                </div>
+              </div>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full" style="background:${colorObj.bg}; color:${colorObj.text}">
+                ${colorObj.name}
+              </span>
+            </div>
+
+            <p class="text-xs text-[#6E5E4F] line-clamp-2 bg-[#FDFBF7] p-3 rounded-xl border border-[#F0EAE1]">
+              ${escapeHtml(d.message || '')}
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button onclick="copyCustomerLink('${item.id}')"
+                class="flex-1 bg-[#9DB4C0] hover:bg-[#89A3B0] text-white text-xs py-2 px-3 rounded-xl font-medium transition text-center">
+                🔗 คัดลอกลิงก์ส่งลูกค้า
+              </button>
+              <button onclick="editLetter('${item.id}')"
+                class="text-xs px-3 py-2 rounded-xl border border-[#E8DFD5] hover:bg-[#F5EFE6] text-[#4A3F35]">
+                แก้ไข
+              </button>
+              <button onclick="deleteLetter('${item.id}')"
+                class="text-xs px-3 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-500">
+                ลบ
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      showView('dashboard');
+    }
+
+    function copyCustomerLink(id) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?id=${id}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert('คัดลอกลิงก์สำหรับลูกค้าเรียบร้อยแล้ว!\n\n' + shareUrl);
+      });
+    }
+
+    async function deleteLetter(id) {
+      if (!confirm('ต้องการลบจดหมายฉบับนี้ใช่ไหม? ลิงก์ของลูกค้าจะเปิดไม่ได้อีกนะ')) return;
+      const { error } = await supabaseClient.from('letters').delete().eq('id', id);
+      if (error) {
+        alert('ลบไม่สำเร็จ: ' + error.message);
+      } else {
+        await loadDashboard();
+      }
+    }
+
+    // ==========================================
+    // 6. หน้าสตูดิโอแต่งจดหมาย (EDITOR)
+    // ==========================================
+    function initEditorOptions() {
+      const colorContainer = document.getElementById('color-options');
+      ENVELOPE_COLORS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-medium border transition flex items-center gap-1.5';
+        btn.style.backgroundColor = c.bg;
+        btn.style.color = c.text;
+        btn.style.borderColor = 'rgba(0,0,0,0.08)';
+        btn.textContent = c.name;
+        btn.onclick = () => {
+          selectedColor = c;
+          updatePreview();
+        };
+        colorContainer.appendChild(btn);
+      });
+
+      const sealContainer = document.getElementById('seal-options');
+      WAX_SEALS.forEach(s => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-10 h-10 rounded-full flex items-center justify-center text-lg shadow-sm border-2 border-white transition hover:scale-105';
+        btn.style.backgroundColor = s.color;
+        btn.textContent = s.icon;
+        btn.onclick = () => {
+          selectedSeal = s;
+          updatePreview();
+        };
+        sealContainer.appendChild(btn);
+      });
+    }
+
+    function openEditor() {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('editor-mode-badge').textContent = 'สร้างจดหมายใหม่';
+      document.getElementById('inp-recipient').value = '';
+      document.getElementById('inp-sender').value = 'Namu';
+      document.getElementById('inp-font').value = 'font-mali';
+      document.getElementById('inp-message').value = '';
+      selectedColor = ENVELOPE_COLORS[0];
+      selectedSeal = WAX_SEALS[0];
+      uploadedPhotos = [];
+      renderPhotoInputs();
+      updatePreview();
+      showView('editor');
+    }
+
+    function editLetter(id) {
+      const item = currentLetters.find(l => l.id === id);
+      if (!item) return;
+      const d = item.data;
+
+      document.getElementById('edit-id').value = item.id;
+      document.getElementById('editor-mode-badge').textContent = 'กำลังแก้ไขจดหมาย';
+      document.getElementById('inp-recipient').value = d.recipient || '';
+      document.getElementById('inp-sender').value = d.sender || '';
+      document.getElementById('inp-font').value = d.font || 'font-mali';
+      document.getElementById('inp-message').value = d.message || '';
+      selectedColor = ENVELOPE_COLORS.find(c => c.id === d.colorId) || ENVELOPE_COLORS[0];
+      selectedSeal = WAX_SEALS.find(s => s.id === d.sealId) || WAX_SEALS[0];
+      uploadedPhotos = d.photos ? JSON.parse(JSON.stringify(d.photos)) : [];
+
+      renderPhotoInputs();
+      updatePreview();
+      showView('editor');
+    }
+
+    function handleImageUpload(e) {
+      const files = Array.from(e.target.files);
+      const remaining = 4 - uploadedPhotos.length;
+      files.slice(0, remaining).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          // ย่อขนาดรูปอัตโนมัติให้โหลดไวและไม่เปลืองพื้นที่
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 800;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.8);
+            uploadedPhotos.push({ src: compressed, caption: '' });
+            renderPhotoInputs();
+            updatePreview();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    }
+
+    function renderPhotoInputs() {
+      const list = document.getElementById('photo-list');
+      list.innerHTML = '';
+      uploadedPhotos.forEach((p, idx) => {
+        const div = document.createElement('div');
+        div.className = 'bg-[#FDFBF7] p-2 rounded-xl border border-[#E8DFD5] space-y-1.5 relative';
+        div.innerHTML = `
+          <button type="button" onclick="removePhoto(${idx})"
+            class="absolute top-1 right-1 bg-rose-500 text-white w-5 h-5 rounded-full text-xs">×</button>
+          <img src="${p.src}" class="w-full h-24 object-cover rounded-lg" />
+          <input type="text" placeholder="คำบรรยายใต้ภาพ..." value="${escapeHtml(p.caption)}"
+            oninput="uploadedPhotos[${idx}].caption = this.value; updatePreview();"
+            class="w-full text-xs px-2 py-1 rounded border border-[#E8DFD5] bg-white" />
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function removePhoto(idx) {
+      uploadedPhotos.splice(idx, 1);
+      renderPhotoInputs();
+      updatePreview();
+    }
+
+    function updatePreview() {
+      const recipient = document.getElementById('inp-recipient').value.trim() || 'คุณคนพิเศษ';
+      const sender = document.getElementById('inp-sender').value.trim() || 'Namu';
+      const font = document.getElementById('inp-font').value;
+      const message = document.getElementById('inp-message').value || 'ข้อความจดหมายจะแสดงตรงนี้...';
+
+      const env = document.getElementById('preview-envelope');
+      env.style.backgroundColor = selectedColor.bg;
+      env.style.color = selectedColor.text;
+
+      const prevRec = document.getElementById('prev-recipient');
+      prevRec.textContent = `ถึง ${recipient}`;
+      prevRec.className = `text-xl font-semibold ${font}`;
+
+      const prevSeal = document.getElementById('prev-seal');
+      prevSeal.textContent = selectedSeal.icon;
+      prevSeal.style.backgroundColor = selectedSeal.color;
+
+      document.getElementById('prev-sender').textContent = `จาก ${sender}`;
+
+      const prevBody = document.getElementById('prev-body');
+      prevBody.textContent = message;
+      prevBody.className = `${font} text-sm whitespace-pre-line leading-8 text-[#4A3F35]`;
+
+      const prevPhotos = document.getElementById('prev-photos');
+      prevPhotos.innerHTML = '';
+      uploadedPhotos.forEach((p, i) => {
+        const rot = i % 2 === 0 ? '-rotate-1' : 'rotate-1';
+        prevPhotos.innerHTML += `
+          <div class="polaroid ${rot}">
+            <img src="${p.src}" class="w-full h-28 object-cover" />
+            <p class="font-mali text-[11px] text-center text-[#6E5E4F] mt-2">${escapeHtml(p.caption)}</p>
+          </div>
+        `;
+      });
+    }
+
+    async function saveLetter() {
+      const recipient = document.getElementById('inp-recipient').value.trim();
+      const sender = document.getElementById('inp-sender').value.trim();
+      const message = document.getElementById('inp-message').value.trim();
+      const font = document.getElementById('inp-font').value;
+      const editId = document.getElementById('edit-id').value;
+
+      if (!recipient || !message) {
+        alert('กรุณากรอกชื่อผู้รับและข้อความในจดหมายก่อนนะ');
+        return;
+      }
+
+      const btn = document.getElementById('save-btn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      const payload = {
+        recipient,
+        sender,
+        message,
+        font,
+        colorId: selectedColor.id,
+        sealId: selectedSeal.id,
+        photos: uploadedPhotos
+      };
+
+      let error;
+      if (editId) {
+        const res = await supabaseClient.from('letters').update({ data: payload }).eq('id', editId);
+        error = res.error;
+      } else {
+        const newId = 'let_' + Math.random().toString(36).substring(2, 9);
+        const res = await supabaseClient.from('letters').insert([{ id: newId, data: payload }]);
+        error = res.error;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'บันทึกจดหมายและสร้างลิงก์';
+
+      if (error) {
+        alert('บันทึกไม่สำเร็จ: ' + error.message);
+      } else {
+        await loadDashboard();
+      }
+    }
+
+    // ==========================================
+    // 7. หน้าเปิดอ่านจดหมายสำหรับลูกค้า (CUSTOMER VIEW)
+    // ==========================================
+    async function loadCustomerLetter(id) {
+      showView('loading');
+      const { data, error } = await supabaseClient
+        .from('letters')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      showView('customer');
+
+      if (error || !data) {
+        document.getElementById('customer-stage').classList.add('hidden');
+        document.getElementById('customer-not-found').classList.remove('hidden');
+        return;
+      }
+
+      const d = data.data;
+      const colorObj = ENVELOPE_COLORS.find(c => c.id === d.colorId) || ENVELOPE_COLORS[0];
+      const sealObj = WAX_SEALS.find(s => s.id === d.sealId) || WAX_SEALS[0];
+      const font = d.font || 'font-mali';
+
+      const env = document.getElementById('cust-envelope');
+      env.style.backgroundColor = colorObj.bg;
+      env.style.color = colorObj.text;
+
+      document.getElementById('cust-recipient').textContent = `ถึง ${d.recipient}`;
+      document.getElementById('cust-recipient').className = `text-2xl sm:text-3xl font-semibold ${font}`;
+
+      const sealEl = document.getElementById('cust-seal');
+      sealEl.textContent = sealObj.icon;
+      sealEl.style.backgroundColor = sealObj.color;
+
+      document.getElementById('cust-sender-front').textContent = d.sender ? `จาก ${d.sender}` : '';
+
+      // เตรียมเนื้อหาด้านใน
+      const dateStr = new Date(data.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('cust-date').textContent = dateStr;
+      document.getElementById('cust-mini-seal').textContent = sealObj.icon;
+      document.getElementById('cust-salutation').textContent = `ถึง ${d.recipient},`;
+      document.getElementById('cust-salutation').className = `text-xl font-semibold mb-4 ${font}`;
+
+      const msgEl = document.getElementById('cust-message');
+      msgEl.textContent = d.message;
+      msgEl.className = `whitespace-pre-line leading-8 text-[15px] text-[#4A3F35] ${font}`;
+
+      document.getElementById('cust-signoff').textContent = d.sender ? `ด้วยรักและปรารถนาดี,\n${d.sender}` : '';
+      document.getElementById('cust-signoff').className = `text-sm font-medium text-[#6E5E4F] whitespace-pre-line ${font}`;
+
+      const photosEl = document.getElementById('cust-photos');
+      photosEl.innerHTML = '';
+      if (d.photos && d.photos.length > 0) {
+        d.photos.forEach((p, idx) => {
+          const rot = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+          photosEl.innerHTML += `
+            <div class="polaroid ${rot}">
+              <img src="${p.src}" class="w-full h-44 object-cover" />
+              ${p.caption ? `<p class="font-mali text-xs text-center text-[#6E5E4F] mt-2.5">${escapeHtml(p.caption)}</p>` : ''}
+            </div>
+          `;
+        });
+      }
+    }
+
+    function openCustomerEnvelope() {
+      const box = document.getElementById('cust-envelope-box');
+      if (box.classList.contains('envelope-open')) return;
+      box.classList.add('envelope-open');
+      document.getElementById('cust-tap-hint').textContent = 'กำลังเปิดซองจดหมาย...';
+
+      setTimeout(() => {
+        document.getElementById('cust-letter-paper').classList.remove('hidden');
+        document.getElementById('cust-tap-hint').textContent = 'เปิดอ่านแล้ว 💌';
+        document.getElementById('cust-letter-paper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 650);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
