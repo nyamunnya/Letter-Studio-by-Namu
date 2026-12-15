@@ -58,9 +58,14 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       transform: translateY(-1px);
       box-shadow: 0 6px 18px rgba(74, 59, 50, 0.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -69,7 +74,7 @@
       border-color: #6c564b;
     }
 
-    .btn-primary:hover { background: #5a463c; }
+    .btn-primary:hover:not(:disabled) { background: #5a463c; }
 
     .btn-soft {
       background: #f5ece4;
@@ -195,7 +200,7 @@
     .container {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 24px 20px 64px;
     }
 
     .letters-grid {
@@ -226,9 +231,68 @@
       color: var(--ink-soft);
     }
 
+    /* Step Tabs in Editor */
+    .step-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: rgba(255, 253, 249, 0.75);
+      padding: 8px;
+      border-radius: 20px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .step-tab {
+      flex: 1;
+      min-width: 140px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .step-tab.active {
+      background: #fffdf9;
+      color: var(--ink-brown);
+      border-color: #decab8;
+      box-shadow: 0 4px 14px rgba(74, 59, 50, 0.07);
+      font-weight: 600;
+    }
+
+    .page-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .page-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #fffdf9;
+      color: var(--ink-soft);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .page-pill.active {
+      background: #6c564b;
+      color: #fffdf9;
+      border-color: #6c564b;
+    }
+
     .editor-layout {
       display: grid;
-      grid-template-columns: minmax(320px, 440px) minmax(320px, 1fr);
+      grid-template-columns: minmax(320px, 470px) minmax(320px, 1fr);
       gap: 28px;
       align-items: start;
     }
@@ -258,6 +322,10 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .row-2 { grid-template-columns: 1fr; }
     }
 
     .swatch-row {
@@ -395,8 +463,8 @@
 
     .scrapbook-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
       margin-top: 12px;
     }
 
@@ -470,7 +538,7 @@
     </div>
   </section>
 
-  <!-- 2. OWNER WORKSPACE (DASHBOARD + EDITOR) -->
+  <!-- 2. OWNER WORKSPACE (DASHBOARD + TABBED EDITOR) -->
   <section id="ownerView" class="hidden">
     <header class="topbar">
       <div class="topbar-brand">
@@ -497,12 +565,19 @@
         <div id="lettersList" class="letters-grid"></div>
       </div>
 
-      <!-- Editor Pane -->
+      <!-- Tabbed Editor Pane -->
       <div id="editorPane" class="hidden">
+        <div class="step-tabs" role="tablist">
+          <button type="button" class="step-tab active" data-tab="envelope">1. ผู้รับ & หน้าซอง</button>
+          <button type="button" class="step-tab" data-tab="letter">2. กระดาษ & เนื้อหา</button>
+          <button type="button" class="step-tab" data-tab="scrapbook">3. หน้าความทรงจำ</button>
+        </div>
+
         <div class="editor-layout">
           <div>
-            <div class="panel">
-              <h3>1. รายละเอียดผู้รับ & หน้าซอง</h3>
+            <!-- Tab 1: Envelope -->
+            <div id="tabPanelEnvelope" class="panel">
+              <h3>รายละเอียดผู้รับ & หน้าซอง</h3>
               <div class="field-group">
                 <label for="recipientName">ชื่อผู้รับบนป้ายซอง</label>
                 <input id="recipientName" type="text" placeholder="เช่น คุณลูน่า / น้องมิว" />
@@ -541,8 +616,9 @@
               </div>
             </div>
 
-            <div class="panel">
-              <h3>2. หน้ากระดาษ & ตัวอักษร</h3>
+            <!-- Tab 2: Letter Pages & Typography -->
+            <div id="tabPanelLetter" class="panel hidden">
+              <h3>สไตล์กระดาษ & เนื้อหาจดหมาย</h3>
               <div class="row-2">
                 <div class="field-group">
                   <label for="paperStyle">สไตล์กระดาษ</label>
@@ -575,20 +651,31 @@
                   </select>
                 </div>
               </div>
-              <div class="field-group">
-                <label for="letterContent">เนื้อหาจดหมาย (คั่นหน้าใหม่ด้วยบรรทัดที่มี ---PAGE--- ได้)</label>
-                <textarea id="letterContent" rows="9" placeholder="เขียนข้อความถึงผู้รับที่นี่..."></textarea>
+
+              <div class="field-group" style="margin-bottom: 8px;">
+                <label>หน้ากระดาษของจดหมาย (กดสลับหน้าหรือเพิ่มหน้าได้)</label>
+                <div id="editorPagePills" class="page-pills"></div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                  <button type="button" id="btnAddLetterPage" class="btn btn-soft" style="padding: 6px 14px; font-size: 0.85rem;">+ เพิ่มหน้าจดหมาย</button>
+                  <button type="button" id="btnRemoveLetterPage" class="btn btn-danger" style="padding: 6px 14px; font-size: 0.85rem;">ลบหน้าปัจจุบัน</button>
+                </div>
+                <textarea id="letterContent" rows="8" placeholder="เขียนข้อความสำหรับหน้ากระดาษนี้..."></textarea>
               </div>
             </div>
 
-            <div class="panel">
-              <h3>3. หน้าความทรงจำ / Scrapbook</h3>
+            <!-- Tab 3: Scrapbook -->
+            <div id="tabPanelScrapbook" class="panel hidden">
+              <h3>หน้าความทรงจำ / Scrapbook</h3>
               <div class="field-group">
                 <label for="scrapbookFiles">เลือกรูปภาพความทรงจำ</label>
                 <input id="scrapbookFiles" type="file" accept="image/*" multiple />
               </div>
               <div id="editorPhotosPreview" class="scrapbook-grid"></div>
-              <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+            </div>
+
+            <!-- Persistent Action Bar -->
+            <div class="panel" style="padding: 16px 20px;">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <button id="btnSaveLetter" class="btn btn-primary" style="flex: 1;">บันทึกจดหมายและสร้างลิงก์</button>
                 <button id="btnLivePreview" class="btn btn-soft">พรีวิวหน้าผู้รับ</button>
               </div>
@@ -597,9 +684,9 @@
 
           <!-- Live Preview Column -->
           <div class="panel" style="background: #f6efe8;">
-            <h3>ตัวอย่างหน้าซอง & กระดาษจดหมาย</h3>
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 12px 0;">
-              <div id="previewEnvelopeMount" style="width: 100%; max-width: 380px;"></div>
+            <h3>ตัวอย่างหน้าซอง & หน้าปัจจุบัน</h3>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 10px 0;">
+              <div id="previewEnvelopeMount" style="width: 100%; max-width: 360px;"></div>
               <div id="previewPaperMount" style="width: 100%;"></div>
             </div>
           </div>
@@ -640,7 +727,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // Replace with your real Supabase project credentials if needed
     const SUPABASE_URL = window.SUPABASE_URL || "https://ompvswhsurjiuowfvxml.supabase.co";
     const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_ygcF7wgpPsQP4VyxRrh2Kg_jQcwKlqL";
     const hasSupabaseConfig = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
@@ -666,6 +752,9 @@
     let state = {
       letters: [],
       editingId: null,
+      activeTab: "envelope",
+      editorPages: [""],
+      editorPageIndex: 0,
       photos: [],
       readerPages: [],
       readerPageIndex: 0,
@@ -744,8 +833,56 @@
       writeLocalLetters(next);
     }
 
+    function normalizePagesFromLetter(letter) {
+      if (letter && Array.isArray(letter.pages) && letter.pages.length > 0) {
+        return [...letter.pages];
+      }
+      if (letter && typeof letter.content === "string" && letter.content.length > 0) {
+        const split = letter.content.split(/\n?---PAGE---\n?/);
+        return split.length > 0 ? split : [""];
+      }
+      return [""];
+    }
+
+    function syncCurrentEditorPageText() {
+      state.editorPages[state.editorPageIndex] = document.getElementById("letterContent").value;
+    }
+
+    function renderEditorPagePills() {
+      const box = document.getElementById("editorPagePills");
+      box.innerHTML = "";
+      state.editorPages.forEach((_, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "page-pill" + (idx === state.editorPageIndex ? " active" : "");
+        btn.textContent = `หน้า ${idx + 1}`;
+        btn.onclick = () => {
+          syncCurrentEditorPageText();
+          state.editorPageIndex = idx;
+          document.getElementById("letterContent").value = state.editorPages[idx] || "";
+          renderEditorPagePills();
+          updateLivePreview();
+        };
+        box.appendChild(btn);
+      });
+      document.getElementById("btnRemoveLetterPage").disabled = state.editorPages.length <= 1;
+    }
+
+    function switchEditorTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".step-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.getElementById("tabPanelEnvelope").classList.toggle("hidden", tabName !== "envelope");
+      document.getElementById("tabPanelLetter").classList.toggle("hidden", tabName !== "letter");
+      document.getElementById("tabPanelScrapbook").classList.toggle("hidden", tabName !== "scrapbook");
+      updateLivePreview();
+    }
+
     function getFormData() {
+      syncCurrentEditorPageText();
       const selectedChip = document.querySelector("#envelopeSwatches .swatch-chip.active");
+      const pagesCopy = [...state.editorPages];
       return {
         id: state.editingId || generateId(),
         recipientName: document.getElementById("recipientName").value.trim() || "ผู้รับคนพิเศษ",
@@ -758,7 +895,8 @@
         fontFamily: document.getElementById("fontFamily").value,
         fontSize: Number(document.getElementById("fontSize").value) || 18,
         textAlign: document.getElementById("textAlign").value,
-        content: document.getElementById("letterContent").value,
+        pages: pagesCopy,
+        content: pagesCopy.join("\n---PAGE---\n"),
         photos: state.photos,
         updatedAt: new Date().toISOString()
       };
@@ -790,7 +928,7 @@
         card.className = "polaroid";
         card.innerHTML = `
           <img src="${photo.src}" alt="Memory ${idx + 1}" />
-          <input type="text" value="${photo.caption || ""}" placeholder="คำบรรยายสั้นๆ..." style="margin-top: 8px; padding: 6px 10px; font-size: 0.85rem;" />
+          <input type="text" value="${escapeHtml(photo.caption || "")}" placeholder="คำบรรยายสั้นๆ..." style="margin-top: 8px; padding: 6px 10px; font-size: 0.85rem;" />
           <button type="button" class="btn btn-danger" style="margin-top: 8px; width: 100%; padding: 6px 10px; font-size: 0.82rem;">ลบรูปนี้</button>
         `;
         card.querySelector("input").oninput = (e) => { state.photos[idx].caption = e.target.value; };
@@ -833,19 +971,26 @@
       const data = getFormData();
       document.getElementById("previewEnvelopeMount").innerHTML = buildEnvelopeHTML(data, false);
       const paper = PAPER_PALETTES[data.paperStyle] || PAPER_PALETTES.ivory;
-      const pages = (data.content || "ข้อความจดหมายจะปรากฏที่นี่...").split(/\n?---PAGE---\n?/);
+      const activePageText = data.pages[state.editorPageIndex] || "ข้อความจดหมายจะปรากฏที่นี่...";
+      const isLastPage = state.editorPageIndex === data.pages.length - 1;
       document.getElementById("previewPaperMount").innerHTML = `
-        <div class="paper-sheet" style="min-height: 260px; padding: 28px; background:${paper.bg}; border-color:${paper.border}; font-family:${data.fontFamily}; font-size:${data.fontSize}px; text-align:${data.textAlign};">
-          <div style="font-size: 0.85rem; color: #7d6a5e; margin-bottom: 14px;">ถึง ${escapeHtml(data.recipientName)}</div>
-          <div class="paper-body">${escapeHtml(pages[0])}</div>
-          <div style="margin-top: 22px; font-size: 0.9rem; color: #7d6a5e; text-align: right;">จาก ${escapeHtml(data.senderName)}</div>
+        <div class="paper-sheet" style="min-height: 250px; padding: 26px; background:${paper.bg}; border-color:${paper.border}; font-family:${data.fontFamily}; font-size:${data.fontSize}px; text-align:${data.textAlign};">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:#7d6a5e;margin-bottom:14px;">
+            <span>ถึง ${escapeHtml(data.recipientName)}</span>
+            <span>หน้า ${state.editorPageIndex + 1} / ${data.pages.length}</span>
+          </div>
+          <div class="paper-body">${escapeHtml(activePageText)}</div>
+          ${isLastPage ? `<div style="margin-top:22px;font-size:0.9rem;color:#7d6a5e;text-align:right;">จาก ${escapeHtml(data.senderName)}</div>` : ""}
         </div>
       `;
     }
 
     function openEditor(letter = null) {
       state.editingId = letter ? letter.id : null;
+      state.editorPages = normalizePagesFromLetter(letter);
+      state.editorPageIndex = 0;
       state.photos = letter && Array.isArray(letter.photos) ? JSON.parse(JSON.stringify(letter.photos)) : [];
+
       document.getElementById("recipientName").value = letter ? letter.recipientName : "";
       document.getElementById("senderName").value = letter ? letter.senderName : "Namu";
       document.getElementById("envelopePattern").value = letter ? letter.envelopePattern : "classic";
@@ -855,11 +1000,12 @@
       document.getElementById("fontFamily").value = letter ? letter.fontFamily : "'Sarabun', sans-serif";
       document.getElementById("fontSize").value = letter ? letter.fontSize : 18;
       document.getElementById("textAlign").value = letter ? letter.textAlign : "left";
-      document.getElementById("letterContent").value = letter ? letter.content : "";
+      document.getElementById("letterContent").value = state.editorPages[0] || "";
 
       renderSwatches(letter ? letter.envelopeColor : "#f3dede");
+      renderEditorPagePills();
       renderEditorPhotos();
-      updateLivePreview();
+      switchEditorTab("envelope");
 
       document.getElementById("dashboardPane").classList.add("hidden");
       document.getElementById("editorPane").classList.remove("hidden");
@@ -932,8 +1078,7 @@
 
     function launchReader(data) {
       state.currentReaderData = data;
-      state.readerPages = (data.content || "").split(/\n?---PAGE---\n?/);
-      if (!state.readerPages.length) state.readerPages = [""];
+      state.readerPages = normalizePagesFromLetter(data);
       state.readerPageIndex = 0;
       state.viewingScrapbook = false;
 
@@ -1013,11 +1158,40 @@
     }
 
     // Event bindings
-    ["recipientName", "senderName", "envelopePattern", "sealColor", "sealGlyph", "paperStyle", "fontFamily", "fontSize", "textAlign", "letterContent"]
+    document.querySelectorAll(".step-tab").forEach(tab => {
+      tab.addEventListener("click", () => switchEditorTab(tab.dataset.tab));
+    });
+
+    ["recipientName", "senderName", "envelopePattern", "sealColor", "sealGlyph", "paperStyle", "fontFamily", "fontSize", "textAlign"]
       .forEach(id => {
         document.getElementById(id).addEventListener("input", updateLivePreview);
         document.getElementById(id).addEventListener("change", updateLivePreview);
       });
+
+    document.getElementById("letterContent").addEventListener("input", (e) => {
+      state.editorPages[state.editorPageIndex] = e.target.value;
+      updateLivePreview();
+    });
+
+    document.getElementById("btnAddLetterPage").addEventListener("click", () => {
+      syncCurrentEditorPageText();
+      state.editorPages.push("");
+      state.editorPageIndex = state.editorPages.length - 1;
+      document.getElementById("letterContent").value = "";
+      renderEditorPagePills();
+      updateLivePreview();
+    });
+
+    document.getElementById("btnRemoveLetterPage").addEventListener("click", () => {
+      if (state.editorPages.length <= 1) return;
+      state.editorPages.splice(state.editorPageIndex, 1);
+      if (state.editorPageIndex >= state.editorPages.length) {
+        state.editorPageIndex = state.editorPages.length - 1;
+      }
+      document.getElementById("letterContent").value = state.editorPages[state.editorPageIndex] || "";
+      renderEditorPagePills();
+      updateLivePreview();
+    });
 
     document.getElementById("scrapbookFiles").addEventListener("change", (e) => {
       const files = Array.from(e.target.files || []);
@@ -1098,7 +1272,6 @@
       document.getElementById("loginView").classList.remove("hidden");
     });
 
-    // Initial Route Check
     (async function init() {
       const params = new URLSearchParams(window.location.search);
       const letterId = params.get("letter");
