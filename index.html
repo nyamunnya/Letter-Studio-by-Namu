@@ -256,136 +256,64 @@
     }
     .page-pill.active { background: #6c564b; color: #fffdf9; border-color: #6c564b; }
 
-    /* 2-Sided Envelope */
-    .envelope-stage-wrap {
-      width: 100%;
-      max-width: 470px;
-      margin: 0 auto;
-      perspective: 1400px;
-    }
-
-    .envelope-card {
+    /* Single-Face Image Envelope */
+    .env-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10.5;
-      transform-style: preserve-3d;
-      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .envelope-card.flipped { transform: rotateY(180deg); }
-
-    .env-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: var(--shadow-paper);
-      border: 1px solid rgba(74, 59, 50, 0.16);
-    }
-
-    .env-front {
-      background-image:
-        radial-gradient(rgba(74, 59, 50, 0.05) 1px, transparent 0),
-        linear-gradient(160deg, rgba(255,255,255,0.45), rgba(74,59,50,0.05));
-      background-size: 14px 14px, 100% 100%;
-    }
-
-    .env-back {
-      transform: rotateY(180deg);
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
       display: grid;
       place-items: center;
+      cursor: pointer;
+      user-select: none;
     }
 
-    .env-back-body {
+    .env-img {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(74,59,50,0.08));
-    }
-
-    .env-flap-svg {
-      position: absolute;
-      inset: 0 0 auto 0;
       width: 100%;
-      height: 62%;
-      transform-origin: top center;
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 2;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      pointer-events: none;
+      transition: opacity 0.55s ease, transform 0.55s ease;
     }
 
-    .envelope-card.opening .env-flap-svg {
-      transform: rotateX(170deg);
+    .env-img.open {
+      opacity: 0;
+      transform: translateY(-4px);
     }
 
-    .env-seal-btn {
-      position: relative;
-      z-index: 4;
-      width: 78px;
-      height: 78px;
-      border: none;
-      background: transparent;
-      padding: 0;
-      cursor: pointer;
-      transform: translateY(16px);
-      filter: drop-shadow(0 8px 14px rgba(58, 35, 38, 0.25));
-      transition: transform 0.25s ease;
+    .env-stage.is-open .env-img.closed {
+      opacity: 0;
     }
 
-    .env-seal-btn:hover { transform: translateY(14px) scale(1.05); }
+    .env-stage.is-open .env-img.open {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-    /* Draggable items on Front */
-    .draggable-item {
+    .env-seal-img {
       position: absolute;
-      user-select: none;
-      touch-action: none;
-      z-index: 3;
+      width: 24%;
+      max-width: 110px;
+      height: auto;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(40, 24, 24, 0.22));
+      transition: transform 0.28s ease, opacity 0.35s ease;
     }
 
-    .draggable-item.editable {
-      cursor: grab;
-      outline: 1px dashed rgba(108, 86, 75, 0.35);
-      border-radius: 8px;
+    .env-stage:hover:not(.is-open) .env-seal-img {
+      transform: translate(-50%, -50%) scale(1.06);
     }
 
-    .draggable-item.editable:active { cursor: grabbing; }
-
-    .addr-recipient {
-      font-family: 'Cormorant Garamond', 'Mali', serif;
-      font-size: clamp(1.1rem, 2.8vw, 1.55rem);
-      font-weight: 600;
-      color: #4a3b32;
-      padding: 4px 10px;
-      background: rgba(255, 253, 249, 0.65);
-      border-bottom: 1px solid rgba(74, 59, 50, 0.25);
-      white-space: nowrap;
-    }
-
-    .addr-note {
-      max-width: 175px;
-      font-family: 'Mali', 'Sarabun', sans-serif;
-      font-size: 0.78rem;
-      line-height: 1.45;
-      color: #5e4c41;
-      padding: 6px 10px;
-      background: rgba(255, 251, 244, 0.86);
-      border: 1px solid rgba(74, 59, 50, 0.14);
-      border-radius: 6px;
-      box-shadow: 0 3px 10px rgba(74, 59, 50, 0.08);
-      white-space: pre-wrap;
-    }
-
-    .sticker-chip-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border-soft);
-      background: #fffdf9;
-      cursor: pointer;
-      font-size: 0.84rem;
-      color: var(--ink-brown);
+    .env-stage.is-open .env-seal-img {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.82);
     }
 
     /* Reading Stage */
@@ -517,9 +445,9 @@
           <div>
             <!-- Tab 1: Envelope -->
             <div id="tabPanelEnvelope" class="panel">
-              <h3>จ่าหน้า & ฝาปิดผนึก (ลากวางบนซองได้)</h3>
+              <h3>ตั้งค่าผู้รับ & รูปซองจดหมาย</h3>
               <div class="field-group">
-                <label for="recipientName">ชื่อผู้รับบนหน้าจ่าหน้า</label>
+                <label for="recipientName">ชื่อผู้รับ (แสดงบนกระดาษจดหมาย)</label>
                 <input id="recipientName" type="text" placeholder="เช่น คุณลูน่า / น้องมิว" />
               </div>
               <div class="field-group">
@@ -527,57 +455,12 @@
                 <input id="senderName" type="text" value="Namu" />
               </div>
               <div class="field-group">
-                <label for="envelopeNote">โน้ตสั้นๆ บนหน้าจ่าหน้า</label>
-                <textarea id="envelopeNote" rows="2" placeholder="เช่น ส่งตรงจากมุมเงียบๆ ถึงคุณ"></textarea>
-              </div>
-              <div class="field-group">
-                <label>สีซองจดหมาย</label>
+                <label>เลือกสีซองจดหมาย</label>
                 <div id="envelopeSwatches" class="swatch-row"></div>
               </div>
-              <div class="row-2">
-                <div class="field-group">
-                  <label for="flapStyle">สไตล์ฝาปิดด้านหลัง</label>
-                  <select id="flapStyle">
-                    <option value="lace">ขอบลูกไม้ถักวินเทจ</option>
-                    <option value="plain">เรียบวินเทจคลาสสิก</option>
-                  </select>
-                </div>
-                <div class="field-group">
-                  <label for="stampStyle">ลายแสตมป์</label>
-                  <select id="stampStyle">
-                    <option value="botanical">พฤกษาโบราณ</option>
-                    <option value="moon">พระจันทร์ & ดาว</option>
-                    <option value="none">ไม่ใส่แสตมป์</option>
-                  </select>
-                </div>
-              </div>
-              <div class="row-2">
-                <div class="field-group">
-                  <label for="sealColor">สีตราประทับครั่ง</label>
-                  <select id="sealColor">
-                    <option value="#8f3d49">แดงไวน์กุหลาบ</option>
-                    <option value="#6e8ca6">ฟ้าหม่นวินเทจ</option>
-                    <option value="#7c947d">เขียวเซจละมุน</option>
-                    <option value="#8d7ba8">ลาเวนเดอร์นวล</option>
-                    <option value="#b4925a">ทองครั่งวินเทจ</option>
-                  </select>
-                </div>
-                <div class="field-group">
-                  <label for="sealMotif">ลวดลายบนตราครั่ง</label>
-                  <select id="sealMotif">
-                    <option value="rose">ดอกกุหลาบ</option>
-                    <option value="botanical">กิ่งพฤกษา</option>
-                    <option value="star">ดาวสี่แฉก</option>
-                  </select>
-                </div>
-              </div>
               <div class="field-group">
-                <label>เพิ่มสติ๊กเกอร์ SVG บนหน้าจ่าหน้า (ลากย้ายได้)</label>
-                <div id="stickerButtons" class="swatch-row"></div>
-              </div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button type="button" id="btnResetPositions" class="btn btn-soft" style="padding: 7px 14px; font-size: 0.85rem;">รีเซ็ตตำแหน่งของตกแต่ง</button>
-                <button type="button" id="btnClearStickers" class="btn btn-danger" style="padding: 7px 14px; font-size: 0.85rem;">ล้างสติ๊กเกอร์</button>
+                <label>เลือกสีตราประทับครั่ง</label>
+                <div id="sealSwatches" class="swatch-row"></div>
               </div>
             </div>
 
@@ -647,31 +530,22 @@
 
           <!-- Preview Column -->
           <div class="panel" style="background: #f6efe8;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
-              <h3 style="margin: 0; border: none; padding: 0;">ตัวอย่างซอง 2 ด้าน (แตะลากบนหน้าจ่าหน้าได้)</h3>
-              <div style="display: flex; gap: 8px;">
-                <button type="button" id="btnPreviewFront" class="btn btn-soft" style="padding: 6px 13px; font-size: 0.84rem;">หน้าจ่าหน้า</button>
-                <button type="button" id="btnPreviewBack" class="btn" style="padding: 6px 13px; font-size: 0.84rem;">พลิกดูฝาปิด</button>
-              </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+              <h3 style="margin: 0; border: none; padding: 0;">ตัวอย่างหน้าซอง</h3>
+              <button type="button" id="btnTogglePreviewOpen" class="btn btn-soft" style="padding: 6px 14px; font-size: 0.84rem;">สลับดูตอนเปิดซอง</button>
             </div>
             <div id="previewEnvelopeMount"></div>
-            <div id="previewPaperMount" style="margin-top: 22px;"></div>
+            <div id="previewPaperMount" style="margin-top: 18px;"></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. RECIPIENT VIEW -->
+  <!-- 3. RECIPIENT VIEW (Clean: No instructions text) -->
   <section id="readerView" class="reader-stage hidden">
-    <div id="envelopeStage" style="width: 100%; max-width: 500px; text-align: center;">
+    <div id="envelopeStage" style="width: 100%; max-width: 480px; text-align: center;">
       <div id="readerEnvelopeMount"></div>
-      <div class="reader-nav" style="margin-top: 16px;">
-        <button id="btnReaderFlip" class="btn btn-soft">พลิกไปด้านฝาปิดผนึก</button>
-      </div>
-      <p id="readerEnvelopeHint" style="margin-top: 8px; color: var(--ink-soft); font-size: 0.9rem;">
-        กดพลิกซองไปด้านฝาปิด แล้วแตะตราประทับครั่งเพื่อเปิดจดหมาย
-      </p>
     </div>
 
     <div id="readingStage" class="hidden" style="width: 100%; max-width: 720px;">
@@ -696,15 +570,42 @@
     const hasSupabaseConfig = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
     const sbClient = hasSupabaseConfig ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    const LOCAL_STORAGE_KEY = "letter_studio_letters_v1";
-    const ENVELOPE_PALETTES = [
-      { id: "kraft", name: "คราฟต์วินเทจ", color: "#e6d6c3" },
-      { id: "ivory", name: "งาช้างสา", color: "#f6efe4" },
-      { id: "dusty-pink", name: "ชมพูฝุ่น", color: "#efd9d9" },
-      { id: "powder-blue", name: "ฟ้าพาสเทล", color: "#d8e4ee" },
-      { id: "sage", name: "เขียวเซจ", color: "#dbe5dc" },
-      { id: "lavender", name: "ลาเวนเดอร์", color: "#e3dced" }
-    ];
+    // ---------------------------------------------------------
+    // แก้พาธไฟล์ หรือวาง URL รูปจริงจาก GitHub / Supabase ได้ที่นี่
+    // ---------------------------------------------------------
+   const ASSET_BASE = "./";
+const filePath = (name) => `${ASSET_BASE}${encodeURIComponent(name)}`;
+
+const ENVELOPE_ASSETS = [
+  {
+    id: "white",
+    name: "ขาว / งาช้าง",
+    swatch: "#f3f1ed",
+    closed: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 1.png"),
+    open: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 2.png")
+  },
+  {
+    id: "wine",
+    name: "แดงไวน์",
+    swatch: "#7b1e2e",
+    closed: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 3.png"),
+    open: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 4.png")
+  },
+  {
+    id: "navy",
+    name: "กรมท่า",
+    swatch: "#1b2c59",
+    closed: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 9.png"),
+    open: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 10.png")
+  }
+];
+
+const SEAL_ASSETS = [
+  { id: "sage", name: "เขียวเซจ", swatch: "#b6c1a2", src: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 8.png") },
+  { id: "gold", name: "ทอง", swatch: "#dfb46f", src: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 5.png") },
+  { id: "wine", name: "แดงไวน์", swatch: "#9e3f53", src: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 7.png") },
+  { id: "blue", name: "ฟ้าหม่น", swatch: "#9fb5d6", src: filePath("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - 6.png") }
+];
 
     const PAPER_PALETTES = {
       ivory: { bg: "#fffdf9", border: "#e7ddd2" },
@@ -713,38 +614,18 @@
       mist: { bg: "#f4f8fb", border: "#d2e0ec" }
     };
 
-    const STICKER_DEFS = {
-      leaf: {
-        label: "กิ่งใบไม้",
-        svg: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none"><path d="M10 38C18 32 28 22 38 10" stroke="#6d7f6a" stroke-width="2" stroke-linecap="round"/><path d="M22 26C17 21 17 15 23 13C26 18 26 22 22 26Z" fill="#a8bba4"/><path d="M28 20C33 23 36 28 34 33C29 31 26 26 28 20Z" fill="#92a78e"/></svg>`
-      },
-      flower: {
-        label: "ดอกไม้แห้ง",
-        svg: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="15" r="5" fill="#e5c5c5"/><circle cx="33" cy="22" r="5" fill="#e5c5c5"/><circle cx="30" cy="33" r="5" fill="#e5c5c5"/><circle cx="18" cy="33" r="5" fill="#e5c5c5"/><circle cx="15" cy="22" r="5" fill="#e5c5c5"/><circle cx="24" cy="24" r="4.5" fill="#cfa26b"/></svg>`
-      },
-      ribbon: {
-        label: "โบเล็ก",
-        svg: `<svg width="52" height="36" viewBox="0 0 56 40" fill="none"><path d="M28 20L12 10L15 30L28 20Z" fill="#c98e96"/><path d="M28 20L44 10L41 30L28 20Z" fill="#c98e96"/><circle cx="28" cy="20" r="4.5" fill="#9e646c"/></svg>`
-      }
-    };
-
-    const DEFAULT_POSITIONS = {
-      recipient: { x: 8, y: 58 },
-      stamp: { x: 77, y: 9 },
-      note: { x: 52, y: 60 }
-    };
+    const LOCAL_STORAGE_KEY = "letter_studio_letters_v2";
 
     let state = {
       letters: [],
       editingId: null,
       activeTab: "envelope",
-      previewFlipped: false,
-      readerFlipped: false,
+      selectedEnvelopeId: "white",
+      selectedSealId: "sage",
+      previewOpen: false,
       editorPages: [""],
       editorPageIndex: 0,
       photos: [],
-      positions: JSON.parse(JSON.stringify(DEFAULT_POSITIONS)),
-      stickers: [],
       readerPages: [],
       readerPageIndex: 0,
       viewingScrapbook: false,
@@ -818,142 +699,24 @@
       writeLocalLetters(readLocalLetters().filter(x => x.id !== id));
     }
 
-    function buildStampSVG(type) {
-      if (type === "none") return "";
-      const inner = type === "moon"
-        ? `<path d="M35 20a14 14 0 1 0 14 21 11 11 0 0 1-14-21Z" fill="#7c685a"/><circle cx="52" cy="24" r="2.5" fill="#7c685a"/>`
-        : `<path d="M42 48V24" stroke="#6f7d69" stroke-width="2.2" stroke-linecap="round"/><path d="M42 36c-7-3-11-9-9-15 6 1 10 6 9 15Z" fill="#9fb09b"/><path d="M42 31c7-3 11-8 9-14-6 1-10 6-9 14Z" fill="#899d85"/>`;
+    function getEnvelopeAsset(id) {
+      return ENVELOPE_ASSETS.find(a => a.id === id) || ENVELOPE_ASSETS[0];
+    }
+
+    function getSealAsset(id) {
+      return SEAL_ASSETS.find(a => a.id === id) || SEAL_ASSETS[0];
+    }
+
+    function buildImageEnvelopeHTML(envelopeId, sealId, { isOpen = false, stageId = "envStage", onClick = "" } = {}) {
+      const env = getEnvelopeAsset(envelopeId);
+      const seal = getSealAsset(sealId);
       return `
-        <div style="position:relative;width:82px;height:66px;padding:6px;background:#fffdf9;border:1.5px dashed #b9a898;box-shadow:0 4px 12px rgba(74,59,50,0.12);">
-          <svg width="68" height="52" viewBox="0 0 84 64" fill="none">
-            <rect x="2" y="2" width="80" height="60" rx="2" stroke="#cbbba9" stroke-width="1.5"/>
-            ${inner}
-            <circle cx="64" cy="44" r="16" stroke="#7d6a5e" stroke-width="1.1" stroke-dasharray="2 2" opacity="0.65"/>
-            <text x="64" y="46" text-anchor="middle" font-size="7" fill="#7d6a5e" opacity="0.75">POST</text>
-          </svg>
+        <div id="${stageId}" class="env-stage ${isOpen ? "is-open" : ""}" ${onClick ? `onclick="${onClick}"` : ""}>
+          <img class="env-img closed" src="${env.closed}" alt="Envelope closed" />
+          <img class="env-img open" src="${env.open}" alt="Envelope open" />
+          <img class="env-seal-img" src="${seal.src}" alt="Wax seal" />
         </div>
       `;
-    }
-
-    function buildSealSVG(color, motif) {
-      const safeColor = color || "#8f3d49";
-      const icon = motif === "botanical"
-        ? `<path d="M40 54V25M40 38c-6-3-9-8-7-13 5 1 8 5 7 13ZM40 33c6-3 9-7 7-12-5 1-8 5-7 12Z" stroke="#f7e8e4" stroke-width="2.2" stroke-linecap="round" fill="none"/>`
-        : motif === "star"
-        ? `<path d="M40 20L44 35L59 40L44 45L40 60L36 45L21 40L36 35Z" fill="#f7e8e4"/>`
-        : `<circle cx="40" cy="40" r="11" stroke="#f7e8e4" stroke-width="2" fill="none"/><circle cx="40" cy="40" r="5" fill="#f7e8e4"/><path d="M40 23v6M40 51v6M23 40h6M51 40h6" stroke="#f7e8e4" stroke-width="2" stroke-linecap="round"/>`;
-      return `
-        <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
-          <path d="M40 7c6 0 11 4 16 5 5 1 11 1 15 6 3 4 2 10 3 15 1 5 5 9 5 15s-4 10-5 15c-1 5 0 11-3 15-4 5-10 5-15 6-5 1-10 5-16 5s-11-4-16-5c-5-1-11-1-15-6-3-4-2-10-3-15-1-5-5-9-5-15s4-10 5-15c1-5 0-11 3-15 4-5 10-5 15-6 5-1 10-5 16-5Z" fill="${safeColor}"/>
-          <circle cx="40" cy="40" r="24" stroke="rgba(255,253,249,0.45)" stroke-width="1.5"/>
-          ${icon}
-        </svg>
-      `;
-    }
-
-    function buildLaceTrimSVG(flapStyle) {
-      if (flapStyle !== "lace") return "";
-      return `
-        <svg viewBox="0 0 480 195" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
-          <path d="M0 0 L480 0 L240 185 Z" fill="none" stroke="rgba(255,253,249,0.92)" stroke-width="14" stroke-dasharray="10 5"/>
-          <path d="M0 0 L480 0 L240 185 Z" fill="none" stroke="rgba(74,59,50,0.16)" stroke-width="1.2"/>
-        </svg>
-      `;
-    }
-
-    function buildEnvelopeCardHTML(data, { editable = false, flipped = false, sealInteractive = false, idPrefix = "env" } = {}) {
-      const envColor = data.envelopeColor || "#e6d6c3";
-      const pos = data.positions || DEFAULT_POSITIONS;
-      const stickers = Array.isArray(data.stickers) ? data.stickers : [];
-      const editClass = editable ? "editable" : "";
-
-      const stickerNodes = stickers.map((st, idx) => {
-        const def = STICKER_DEFS[st.type] || STICKER_DEFS.leaf;
-        return `
-          <div class="draggable-item ${editClass}" data-drag-kind="sticker" data-sticker-idx="${idx}" style="left:${st.x ?? 20}%;top:${st.y ?? 20}%;">
-            ${def.svg}
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <div class="envelope-stage-wrap">
-          <div id="${idPrefix}Card" class="envelope-card ${flipped ? "flipped" : ""}">
-            <!-- FRONT: Address Side -->
-            <div class="env-face env-front" style="background-color:${envColor};">
-              <div class="draggable-item ${editClass} addr-recipient" data-drag-kind="recipient" style="left:${pos.recipient?.x ?? 8}%;top:${pos.recipient?.y ?? 58}%;">
-                ${escapeHtml(data.recipientName || "ผู้รับคนพิเศษ")}
-              </div>
-              <div class="draggable-item ${editClass}" data-drag-kind="stamp" style="left:${pos.stamp?.x ?? 77}%;top:${pos.stamp?.y ?? 9}%;">
-                ${buildStampSVG(data.stampStyle || "botanical")}
-              </div>
-              <div class="draggable-item ${editClass} addr-note" data-drag-kind="note" style="left:${pos.note?.x ?? 52}%;top:${pos.note?.y ?? 60}%;">
-                ${escapeHtml(data.envelopeNote || "จาก " + (data.senderName || "Namu"))}
-              </div>
-              ${stickerNodes}
-            </div>
-
-            <!-- BACK: Flap & Wax Seal -->
-            <div class="env-face env-back" style="background-color:${envColor};">
-              <div class="env-back-body"></div>
-              <svg class="env-flap-svg" viewBox="0 0 480 210" preserveAspectRatio="none">
-                <polygon points="0,0 480,0 240,198" fill="${envColor}" stroke="rgba(74,59,50,0.16)" stroke-width="2"/>
-              </svg>
-              ${buildLaceTrimSVG(data.flapStyle || "lace")}
-              <button type="button" class="env-seal-btn" ${sealInteractive ? 'onclick="openEnvelopeAnimation()"' : ""} title="แกะตราครั่งเปิดจดหมาย">
-                ${buildSealSVG(data.sealColor || "#8f3d49", data.sealMotif || "rose")}
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function attachDragHandlers(containerEl, onChangePositions) {
-      if (!containerEl) return;
-      const card = containerEl.querySelector(".envelope-card");
-      if (!card) return;
-
-      card.querySelectorAll(".draggable-item.editable").forEach(el => {
-        el.addEventListener("pointerdown", (e) => {
-          e.preventDefault();
-          const rect = card.getBoundingClientRect();
-          const startX = e.clientX;
-          const startY = e.clientY;
-          const origLeft = parseFloat(el.style.left) || 0;
-          const origTop = parseFloat(el.style.top) || 0;
-
-          const move = (ev) => {
-            const dxPct = ((ev.clientX - startX) / rect.width) * 100;
-            const dyPct = ((ev.clientY - startY) / rect.height) * 100;
-            const nextX = Math.max(2, Math.min(82, origLeft + dxPct));
-            const nextY = Math.max(4, Math.min(78, origTop + dyPct));
-            el.style.left = nextX.toFixed(1) + "%";
-            el.style.top = nextY.toFixed(1) + "%";
-          };
-
-          const up = () => {
-            window.removeEventListener("pointermove", move);
-            window.removeEventListener("pointerup", up);
-            const kind = el.dataset.dragKind;
-            const x = parseFloat(el.style.left) || 0;
-            const y = parseFloat(el.style.top) || 0;
-            if (kind === "sticker") {
-              const sIdx = Number(el.dataset.stickerIdx);
-              if (state.stickers[sIdx]) {
-                state.stickers[sIdx].x = x;
-                state.stickers[sIdx].y = y;
-              }
-            } else if (state.positions[kind]) {
-              state.positions[kind] = { x, y };
-            }
-            if (onChangePositions) onChangePositions();
-          };
-
-          window.addEventListener("pointermove", move);
-          window.addEventListener("pointerup", up);
-        });
-      });
     }
 
     function normalizePagesFromLetter(letter) {
@@ -999,20 +762,13 @@
 
     function getFormData() {
       syncCurrentEditorPageText();
-      const activeChip = document.querySelector("#envelopeSwatches .swatch-chip.active");
       const pagesCopy = [...state.editorPages];
       return {
         id: state.editingId || generateId(),
         recipientName: document.getElementById("recipientName").value.trim() || "ผู้รับคนพิเศษ",
         senderName: document.getElementById("senderName").value.trim() || "Namu",
-        envelopeNote: document.getElementById("envelopeNote").value.trim(),
-        envelopeColor: activeChip ? activeChip.dataset.color : "#e6d6c3",
-        flapStyle: document.getElementById("flapStyle").value || "lace",
-        stampStyle: document.getElementById("stampStyle").value || "botanical",
-        sealColor: document.getElementById("sealColor").value || "#8f3d49",
-        sealMotif: document.getElementById("sealMotif").value || "rose",
-        positions: JSON.parse(JSON.stringify(state.positions)),
-        stickers: JSON.parse(JSON.stringify(state.stickers)),
+        envelopeId: state.selectedEnvelopeId || "white",
+        sealId: state.selectedSealId || "sage",
         paperStyle: document.getElementById("paperStyle").value || "ivory",
         fontFamily: document.getElementById("fontFamily").value || "'Sarabun', sans-serif",
         fontSize: Number(document.getElementById("fontSize").value) || 18,
@@ -1024,37 +780,37 @@
       };
     }
 
-    function renderSwatches(activeColor = "#e6d6c3") {
+    function renderEnvelopeSwatches() {
       const box = document.getElementById("envelopeSwatches");
       box.innerHTML = "";
-      ENVELOPE_PALETTES.forEach(p => {
+      ENVELOPE_ASSETS.forEach(item => {
         const chip = document.createElement("button");
         chip.type = "button";
-        chip.className = "swatch-chip" + (p.color.toLowerCase() === activeColor.toLowerCase() ? " active" : "");
-        chip.dataset.color = p.color;
-        chip.innerHTML = `<span class="dot" style="background:${p.color}"></span><span>${p.name}</span>`;
+        chip.className = "swatch-chip" + (item.id === state.selectedEnvelopeId ? " active" : "");
+        chip.innerHTML = `<span class="dot" style="background:${item.swatch}"></span><span>${item.name}</span>`;
         chip.onclick = () => {
-          document.querySelectorAll("#envelopeSwatches .swatch-chip").forEach(c => c.classList.remove("active"));
-          chip.classList.add("active");
+          state.selectedEnvelopeId = item.id;
+          renderEnvelopeSwatches();
           updateLivePreview();
         };
         box.appendChild(chip);
       });
     }
 
-    function renderStickerButtons() {
-      const box = document.getElementById("stickerButtons");
+    function renderSealSwatches() {
+      const box = document.getElementById("sealSwatches");
       box.innerHTML = "";
-      Object.entries(STICKER_DEFS).forEach(([key, def]) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sticker-chip-btn";
-        btn.textContent = "+ " + def.label;
-        btn.onclick = () => {
-          state.stickers.push({ type: key, x: 18 + (state.stickers.length * 8) % 45, y: 16 + (state.stickers.length * 10) % 40 });
+      SEAL_ASSETS.forEach(item => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "swatch-chip" + (item.id === state.selectedSealId ? " active" : "");
+        chip.innerHTML = `<span class="dot" style="background:${item.swatch}"></span><span>${item.name}</span>`;
+        chip.onclick = () => {
+          state.selectedSealId = item.id;
+          renderSealSwatches();
           updateLivePreview();
         };
-        box.appendChild(btn);
+        box.appendChild(chip);
       });
     }
 
@@ -1077,15 +833,18 @@
 
     function updateLivePreview() {
       const data = getFormData();
-      const mount = document.getElementById("previewEnvelopeMount");
-      mount.innerHTML = buildEnvelopeCardHTML(data, { editable: true, flipped: state.previewFlipped, idPrefix: "prev" });
-      attachDragHandlers(mount);
+      document.getElementById("previewEnvelopeMount").innerHTML = buildImageEnvelopeHTML(
+        data.envelopeId,
+        data.sealId,
+        { isOpen: state.previewOpen, stageId: "prevEnvStage", onClick: "togglePreviewEnvelope()" }
+      );
+      document.getElementById("btnTogglePreviewOpen").textContent = state.previewOpen ? "สลับดูตอนปิดซอง" : "สลับดูตอนเปิดซอง";
 
       const paper = PAPER_PALETTES[data.paperStyle] || PAPER_PALETTES.ivory;
       const activeText = data.pages[state.editorPageIndex] || "ข้อความจดหมายจะปรากฏที่นี่...";
       const isLast = state.editorPageIndex === data.pages.length - 1;
       document.getElementById("previewPaperMount").innerHTML = `
-        <div class="paper-sheet" style="min-height:230px;padding:26px;background:${paper.bg};border-color:${paper.border};font-family:${data.fontFamily};font-size:${data.fontSize}px;text-align:${data.textAlign};">
+        <div class="paper-sheet" style="min-height:220px;padding:24px;background:${paper.bg};border-color:${paper.border};font-family:${data.fontFamily};font-size:${data.fontSize}px;text-align:${data.textAlign};">
           <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:#7d6a5e;margin-bottom:14px;">
             <span>ถึง ${escapeHtml(data.recipientName)}</span>
             <span>หน้า ${state.editorPageIndex + 1} / ${data.pages.length}</span>
@@ -1096,30 +855,30 @@
       `;
     }
 
+    function togglePreviewEnvelope() {
+      state.previewOpen = !state.previewOpen;
+      updateLivePreview();
+    }
+
     function openEditor(letter = null) {
       state.editingId = letter ? letter.id : null;
-      state.previewFlipped = false;
+      state.selectedEnvelopeId = letter?.envelopeId || "white";
+      state.selectedSealId = letter?.sealId || "sage";
+      state.previewOpen = false;
       state.editorPages = normalizePagesFromLetter(letter);
       state.editorPageIndex = 0;
       state.photos = letter && Array.isArray(letter.photos) ? JSON.parse(JSON.stringify(letter.photos)) : [];
-      state.positions = letter && letter.positions ? { ...DEFAULT_POSITIONS, ...letter.positions } : JSON.parse(JSON.stringify(DEFAULT_POSITIONS));
-      state.stickers = letter && Array.isArray(letter.stickers) ? JSON.parse(JSON.stringify(letter.stickers)) : [];
 
       document.getElementById("recipientName").value = letter?.recipientName || "";
       document.getElementById("senderName").value = letter?.senderName || "Namu";
-      document.getElementById("envelopeNote").value = letter?.envelopeNote || "";
-      document.getElementById("flapStyle").value = letter?.flapStyle || "lace";
-      document.getElementById("stampStyle").value = letter?.stampStyle || "botanical";
-      document.getElementById("sealColor").value = letter?.sealColor || "#8f3d49";
-      document.getElementById("sealMotif").value = letter?.sealMotif || "rose";
       document.getElementById("paperStyle").value = letter?.paperStyle || "ivory";
       document.getElementById("fontFamily").value = letter?.fontFamily || "'Sarabun', sans-serif";
       document.getElementById("fontSize").value = letter?.fontSize || 18;
       document.getElementById("textAlign").value = letter?.textAlign || "left";
       document.getElementById("letterContent").value = state.editorPages[0] || "";
 
-      renderSwatches(letter?.envelopeColor || "#e6d6c3");
-      renderStickerButtons();
+      renderEnvelopeSwatches();
+      renderSealSwatches();
       renderEditorPagePills();
       renderEditorPhotos();
       switchEditorTab("envelope");
@@ -1189,7 +948,6 @@
 
     function launchReader(data) {
       state.currentReaderData = data;
-      state.readerFlipped = false;
       state.readerPages = normalizePagesFromLetter(data);
       state.readerPageIndex = 0;
       state.viewingScrapbook = false;
@@ -1199,25 +957,23 @@
       document.getElementById("readerView").classList.remove("hidden");
       document.getElementById("envelopeStage").classList.remove("hidden");
       document.getElementById("readingStage").classList.add("hidden");
-      document.getElementById("btnReaderFlip").textContent = "พลิกไปด้านฝาปิดผนึก";
 
-      document.getElementById("readerEnvelopeMount").innerHTML = buildEnvelopeCardHTML(data, {
-        editable: false,
-        flipped: false,
-        sealInteractive: true,
-        idPrefix: "rdr"
-      });
+      document.getElementById("readerEnvelopeMount").innerHTML = buildImageEnvelopeHTML(
+        data.envelopeId || "white",
+        data.sealId || "sage",
+        { isOpen: false, stageId: "rdrEnvStage", onClick: "openReaderEnvelope()" }
+      );
     }
 
-    function openEnvelopeAnimation() {
-      const card = document.getElementById("rdrCard");
-      if (!card) return;
-      card.classList.add("opening");
+    function openReaderEnvelope() {
+      const stage = document.getElementById("rdrEnvStage");
+      if (!stage || stage.classList.contains("is-open")) return;
+      stage.classList.add("is-open");
       setTimeout(() => {
         document.getElementById("envelopeStage").classList.add("hidden");
         document.getElementById("readingStage").classList.remove("hidden");
         renderReaderPage();
-      }, 680);
+      }, 650);
     }
 
     function renderReaderPage() {
@@ -1265,26 +1021,13 @@
 
     // Bindings
     document.querySelectorAll(".step-tab").forEach(tab => tab.addEventListener("click", () => switchEditorTab(tab.dataset.tab)));
-    ["recipientName", "senderName", "envelopeNote", "flapStyle", "stampStyle", "sealColor", "sealMotif", "paperStyle", "fontFamily", "fontSize", "textAlign"]
+    ["recipientName", "senderName", "paperStyle", "fontFamily", "fontSize", "textAlign"]
       .forEach(id => {
         document.getElementById(id).addEventListener("input", updateLivePreview);
         document.getElementById(id).addEventListener("change", updateLivePreview);
       });
 
-    document.getElementById("btnPreviewFront").addEventListener("click", () => { state.previewFlipped = false; updateLivePreview(); });
-    document.getElementById("btnPreviewBack").addEventListener("click", () => { state.previewFlipped = true; updateLivePreview(); });
-
-    document.getElementById("btnResetPositions").addEventListener("click", () => {
-      state.positions = JSON.parse(JSON.stringify(DEFAULT_POSITIONS));
-      updateLivePreview();
-      showToast("รีเซ็ตตำแหน่งแล้ว");
-    });
-
-    document.getElementById("btnClearStickers").addEventListener("click", () => {
-      state.stickers = [];
-      updateLivePreview();
-      showToast("ล้างสติ๊กเกอร์แล้ว");
-    });
+    document.getElementById("btnTogglePreviewOpen").addEventListener("click", togglePreviewEnvelope);
 
     document.getElementById("letterContent").addEventListener("input", e => {
       state.editorPages[state.editorPageIndex] = e.target.value;
@@ -1332,15 +1075,6 @@
     document.getElementById("btnLivePreview").addEventListener("click", () => launchReader(getFormData()));
     document.getElementById("btnNewLetter").addEventListener("click", () => openEditor(null));
     document.getElementById("btnBackToList").addEventListener("click", openDashboard);
-
-    document.getElementById("btnReaderFlip").addEventListener("click", () => {
-      state.readerFlipped = !state.readerFlipped;
-      const card = document.getElementById("rdrCard");
-      if (card) card.classList.toggle("flipped", state.readerFlipped);
-      document.getElementById("btnReaderFlip").textContent = state.readerFlipped
-        ? "พลิกกลับไปหน้าจ่าหน้า"
-        : "พลิกไปด้านฝาปิดผนึก";
-    });
 
     document.getElementById("btnPrevPage").addEventListener("click", () => {
       if (state.readerPageIndex > 0) { state.readerPageIndex--; renderReaderPage(); }
