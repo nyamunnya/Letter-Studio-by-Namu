@@ -47,6 +47,12 @@
       border-radius: 22px;
       padding: 22px;
       box-shadow: 0 18px 40px rgba(44, 34, 30, 0.08);
+      animation: cardIn 0.35s ease;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .title {
@@ -84,8 +90,9 @@
       transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
     }
 
-    button:hover { transform: translateY(-1px); }
-    button:active { transform: translateY(0); }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.6; cursor: default; }
 
     button.ghost {
       background: #f3ede2;
@@ -134,14 +141,32 @@
     }
 
     .stage img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
       filter: drop-shadow(0 16px 26px rgba(44, 34, 30, 0.14));
-      transition: transform 0.25s ease;
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .stage:hover img { transform: scale(1.02); }
+    .stage img.env-open {
+      opacity: 0;
+      transform: scale(0.96) translateY(-6px);
+      pointer-events: none;
+    }
+
+    .stage.opening img.env-closed {
+      opacity: 0;
+      transform: scale(1.04) translateY(6px);
+    }
+
+    .stage.opening img.env-open {
+      opacity: 1;
+      transform: scale(1.03) translateY(-4px);
+    }
+
+    .stage:not(.opening):hover img.env-closed { transform: scale(1.02); }
 
     .tap-hint {
       font-size: 14px;
@@ -235,7 +260,8 @@
         </div>
 
         <div class="stage" id="builderStage" title="แตะเพื่อดูตอนเปิดซอง">
-          <img id="builderEnvImg" src="" alt="ซองจดหมาย" />
+          <img class="env-closed" id="builderClosedImg" src="" alt="ซองจดหมายปิด" />
+          <img class="env-open" id="builderOpenImg" src="" alt="ซองจดหมายเปิด" />
         </div>
       </div>
 
@@ -249,11 +275,12 @@
       </div>
     </section>
 
-    <!-- หน้า 2 (Recipient Envelope): หน้าซองสำหรับผู้รับ เห็นแค่ซองจดหมาย -->
+    <!-- หน้า 2 (Recipient Envelope): แตะครั้งเดียวเปิดซองแล้วเข้าหน้ากระดาษเลย -->
     <section id="recipientEnvView" class="card-shell hidden">
       <div class="envelope-only">
         <div class="stage" id="recipientStage" title="แตะเพื่อเปิดจดหมาย">
-          <img id="recipientEnvImg" src="" alt="ซองจดหมาย" />
+          <img class="env-closed" id="recipientClosedImg" src="" alt="ซองจดหมายปิด" />
+          <img class="env-open" id="recipientOpenImg" src="" alt="ซองจดหมายเปิด" />
         </div>
         <div class="tap-hint" id="recipientHint">แตะที่ซองเพื่อเปิดจดหมาย</div>
         <div class="row center">
@@ -303,11 +330,11 @@
     const $ = (id) => document.getElementById(id);
 
     let isRecipientMode = false;
+    let isOpeningEnvelope = false;
 
     let state = {
       theme: "white",
       envelopeOpen: false,
-      recipientEnvOpen: false,
       to: "",
       from: "Namu",
       rawText: "",
@@ -343,21 +370,29 @@
       $("readerView").classList.add("hidden");
     }
 
-    function renderBuilderEnvelope() {
+    function syncEnvelopeImages() {
       const set = ENVELOPES[state.theme] || ENVELOPES.white;
-      $("builderEnvImg").src = state.envelopeOpen ? set.open : set.closed;
+      $("builderClosedImg").src = set.closed;
+      $("builderOpenImg").src = set.open;
+      $("recipientClosedImg").src = set.closed;
+      $("recipientOpenImg").src = set.open;
+    }
+
+    function renderBuilderEnvelope() {
+      syncEnvelopeImages();
+      $("builderStage").classList.toggle("opening", state.envelopeOpen);
       document.querySelectorAll("#themePicker [data-theme]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.theme === state.theme);
       });
     }
 
     function renderRecipientEnvelope() {
-      const set = ENVELOPES[state.theme] || ENVELOPES.white;
-      $("recipientEnvImg").src = state.recipientEnvOpen ? set.open : set.closed;
-      $("recipientHint").textContent = state.recipientEnvOpen
-        ? "เปิดซองแล้ว แตะอีกครั้งเพื่ออ่านจดหมาย"
-        : "แตะที่ซองเพื่อเปิดจดหมาย";
-      $("btnOpenFromEnv").textContent = state.recipientEnvOpen ? "อ่านจดหมาย" : "เปิดซอง";
+      syncEnvelopeImages();
+      isOpeningEnvelope = false;
+      $("recipientStage").classList.remove("opening");
+      $("btnOpenFromEnv").disabled = false;
+      $("btnOpenFromEnv").textContent = "เปิดซอง";
+      $("recipientHint").textContent = "แตะที่ซองเพื่อเปิดจดหมาย";
       $("btnBackToBuilder").classList.toggle("hidden", isRecipientMode);
     }
 
@@ -367,7 +402,7 @@
 
       $("paperTo").textContent = state.to ? ` ${state.to}` : "";
       $("paperBody").textContent = pages[state.pageIndex];
-      $("paperSign").textContent = state.from ? `${state.from}` : "";
+      $("paperSign").textContent = state.from ? ` ${state.from}` : "";
 
       const hasNextPage = state.pageIndex < pages.length - 1;
       $("btnFlip").classList.toggle("hidden", !hasNextPage);
@@ -379,8 +414,7 @@
       $("builderView").classList.remove("hidden");
     }
 
-    function showRecipientEnvelope(openEnv = false) {
-      state.recipientEnvOpen = openEnv;
+    function showRecipientEnvelope() {
       renderRecipientEnvelope();
       hideAllViews();
       $("recipientEnvView").classList.remove("hidden");
@@ -393,7 +427,6 @@
       $("readerView").classList.remove("hidden");
     }
 
-    // สลับซองในหน้า Builder
     document.querySelectorAll("#themePicker [data-theme]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.theme = btn.dataset.theme;
@@ -407,30 +440,29 @@
       renderBuilderEnvelope();
     });
 
-    // กดพรีวิวหน้าผู้รับ (เริ่มที่ซองปิด)
     $("btnPreviewLetter").addEventListener("click", () => {
       state.to = $("toInput").value.trim();
       state.from = $("fromInput").value.trim();
       state.rawText = $("msgInput").value;
-      showRecipientEnvelope(false);
+      showRecipientEnvelope();
     });
 
-    // กดเปิดซองจากหน้าผู้รับ -> เปลี่ยนเป็นซองเปิด -> แตะอีกครั้งเข้าหน้ากระดาษ
-    function handleOpenEnvelope() {
-      if (!state.recipientEnvOpen) {
-        state.recipientEnvOpen = true;
-        renderRecipientEnvelope();
-      } else {
+    function handleOpenEnvelopeOnce() {
+      if (isOpeningEnvelope) return;
+      isOpeningEnvelope = true;
+      $("btnOpenFromEnv").disabled = true;
+      $("recipientHint").textContent = "กำลังเปิดซอง...";
+      $("recipientStage").classList.add("opening");
+      setTimeout(() => {
         showReader();
-      }
+      }, 520);
     }
 
-    $("recipientStage").addEventListener("click", handleOpenEnvelope);
-    $("btnOpenFromEnv").addEventListener("click", handleOpenEnvelope);
+    $("recipientStage").addEventListener("click", handleOpenEnvelopeOnce);
+    $("btnOpenFromEnv").addEventListener("click", handleOpenEnvelopeOnce);
     $("btnBackToBuilder").addEventListener("click", showBuilder);
 
-    // ปุ่มในหน้ากระดาษ
-    $("btnBackEnvelope").addEventListener("click", () => showRecipientEnvelope(false));
+    $("btnBackEnvelope").addEventListener("click", () => showRecipientEnvelope());
 
     $("btnFlip").addEventListener("click", () => {
       if (state.pageIndex < pages.length - 1) {
@@ -444,11 +476,10 @@
         state.pageIndex -= 1;
         renderReader();
       } else {
-        showRecipientEnvelope(true);
+        showRecipientEnvelope();
       }
     });
 
-    // คัดลอกลิงก์
     $("btnCopyLink").addEventListener("click", async () => {
       const payload = {
         theme: state.theme,
@@ -466,7 +497,6 @@
       }
     });
 
-    // เช็กว่าเปิดจากลิงก์ผู้รับ (?letter=...) หรือไม่
     const param = new URLSearchParams(location.search).get("letter");
     if (param) {
       try {
@@ -476,7 +506,7 @@
         state.to = parsed.to || "";
         state.from = parsed.from || "";
         state.rawText = parsed.msg || "";
-        showRecipientEnvelope(false);
+        showRecipientEnvelope();
       } catch (e) {
         isRecipientMode = false;
         showBuilder();
