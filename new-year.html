@@ -222,7 +222,7 @@
       <div class="envelope-only">
         <div class="row center" id="themePicker">
           <button type="button" class="ghost active" data-theme="white">ซองขาว</button>
-          <button type="button" class="ghost" data-theme="wine">ซองแดงไวน์</button>
+          <button type="button" class="ghost" data-theme="wine">ซองแดง</button>
         </div>
 
         <div class="stage" id="builderStage" title="แตะเพื่อดูตอนเปิดซอง">
@@ -310,9 +310,9 @@
       pages = splitPages(state.rawText);
       if (state.pageIndex >= pages.length) state.pageIndex = 0;
 
-      $("paperTo").textContent = state.to ? `ถึง ${state.to}` : "";
+      $("paperTo").textContent = state.to ? ` ${state.to}` : "";
       $("paperBody").textContent = pages[state.pageIndex];
-      $("paperSign").textContent = state.from ? `จาก ${state.from}` : "";
+      $("paperSign").textContent = state.from ? ` ${state.from}` : "";
 
       const hasNextPage = state.pageIndex < pages.length - 1;
       $("btnFlip").classList.toggle("hidden", !hasNextPage);
