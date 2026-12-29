@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New Year Letter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #efe9df;
+      --ink: #2c221e;
+      --muted: #6f6158;
+      --wine: #7b1e2e;
+      --paper: #f7f1e3;
+      --paper-edge: #dfd2bc;
+      --line: rgba(111, 97, 88, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Serif Thai", Georgia, serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 250, 240, 0.85), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(123, 30, 46, 0.06), transparent 50%),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card-shell {
+      background: rgba(255, 252, 247, 0.92);
+      border: 1px solid rgba(111, 97, 88, 0.16);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(44, 34, 30, 0.08);
+    }
+
+    .title {
+      margin: 0 0 4px;
+      font-family: "Cormorant Garamond", "Noto Serif Thai", serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row.between { justify-content: space-between; }
+    .row.center { justify-content: center; }
+
+    button {
+      font: inherit;
+      font-size: 14px;
+      border-radius: 999px;
+      padding: 9px 16px;
+      border: 1px solid rgba(44, 34, 30, 0.16);
+      background: var(--wine);
+      color: #fffaf5;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    button.ghost {
+      background: #f3ede2;
+      color: var(--ink);
+    }
+
+    button.active {
+      background: var(--ink);
+      color: #fffaf5;
+      border-color: var(--ink);
+    }
+
+    input, textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: #fffdf9;
+      border: 1px solid rgba(111, 97, 88, 0.25);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-top: 10px;
+    }
+
+    textarea {
+      min-height: 170px;
+      line-height: 1.8;
+      resize: vertical;
+    }
+
+    .envelope-only {
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+    }
+
+    .stage {
+      position: relative;
+      width: min(100%, 420px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 26px rgba(44, 34, 30, 0.14));
+    }
+
+    /* กระดาษจดหมายฟีลวินเทจตามภาพแนบ */
+    .vintage-paper {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255, 252, 245, 0.65), rgba(235, 221, 198, 0.45)),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 33px,
+          var(--line) 34px
+        ),
+        var(--paper);
+      border: 1px solid var(--paper-edge);
+      border-radius: 6px;
+      padding: 36px 32px 34px;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.8) inset,
+        0 18px 36px rgba(44, 34, 30, 0.14);
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .vintage-paper::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(123, 30, 46, 0.16);
+      pointer-events: none;
+    }
+
+    .paper-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-family: "Cormorant Garamond", "Noto Serif Thai", serif;
+      font-size: 19px;
+      color: var(--muted);
+    }
+
+    .paper-body {
+      font-size: 16.5px;
+      line-height: 34px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .paper-sign {
+      margin-top: 24px;
+      text-align: right;
+      font-family: "Cormorant Garamond", "Noto Serif Thai", serif;
+      font-style: italic;
+      font-size: 21px;
+      color: var(--wine);
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- หน้า 1 (Builder): เห็นแค่ซองจดหมาย ไม่มีกระดาษข้อความติดมา -->
+    <section id="builderView" class="card-shell">
+      <h1 class="title">New Year Letter</h1>
+      <div class="sub">เลือกซอง เขียนข้อความ แล้วส่งลิงก์</div>
+
+      <div class="envelope-only">
+        <div class="row center" id="themePicker">
+          <button type="button" class="ghost active" data-theme="white">ซองขาว</button>
+          <button type="button" class="ghost" data-theme="wine">ซองแดงไวน์</button>
+        </div>
+
+        <div class="stage" id="builderStage" title="แตะเพื่อดูตอนเปิดซอง">
+          <img id="builderEnvImg" src="" alt="ซองจดหมาย" />
+        </div>
+      </div>
+
+      <input id="toInput" type="text" placeholder="ถึง..." />
+      <input id="fromInput" type="text" placeholder="จาก..." value="Namu" />
+      <textarea id="msgInput" placeholder="เขียนคำอวยพรปีใหม่... (แบ่งหน้าได้ด้วย --- บนบรรทัดใหม่)"></textarea>
+
+      <div class="nav-bar">
+        <button type="button" id="btnOpenLetter">เปิดหน้าจดหมาย</button>
+        <button type="button" class="ghost" id="btnCopyLink">คัดลอกลิงก์</button>
+      </div>
+    </section>
+
+    <!-- หน้า 2 (Reader): กระดาษฟีลวินเทจ + ปุ่ม ย้อนกลับ / พลิก (ไม่แสดงเลขหน้า) -->
+    <section id="readerView" class="card-shell hidden">
+      <article class="vintage-paper">
+        <div>
+          <div class="paper-head">
+            <span id="paperTo"></span>
+            <span id="paperDate">New Year</span>
+          </div>
+          <div id="paperBody" class="paper-body"></div>
+        </div>
+        <div id="paperSign" class="paper-sign"></div>
+      </article>
+
+      <div class="nav-bar">
+        <div class="row">
+          <button type="button" class="ghost" id="btnBack">ย้อนกลับ</button>
+          <button type="button" id="btnFlip" class="hidden">พลิก</button>
+        </div>
+        <button type="button" class="ghost" id="btnBackEnvelope">กลับไปที่หน้าซอง</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const fileUrl = (filename) => `./${encodeURIComponent(filename)}`;
+
+    const ENVELOPES = {
+      white: {
+        closed: fileUrl("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - ny-white-closed.png"),
+        open: fileUrl("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - ny-white-open.png")
+      },
+      wine: {
+        closed: fileUrl("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - ny-wine-closed.png"),
+        open: fileUrl("ดีไซน์ที่ยังไม่ได้ตั้งชื่อ - ny-wine-open.png")
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    let state = {
+      theme: "white",
+      envelopeOpen: false,
+      to: "",
+      from: "Namu",
+      rawText: "",
+      pageIndex: 0
+    };
+
+    let pages = [""];
+
+    function splitPages(text) {
+      const chunks = text
+        .split(/\n\s*---\s*\n/g)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return chunks.length ? chunks : ["สวัสดีปีใหม่ ขอให้ปีนี้ใจดีกับเธอเสมอ"];
+    }
+
+    function renderBuilderEnvelope() {
+      const set = ENVELOPES[state.theme] || ENVELOPES.white;
+      $("builderEnvImg").src = state.envelopeOpen ? set.open : set.closed;
+      document.querySelectorAll("#themePicker [data-theme]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === state.theme);
+      });
+    }
+
+    function renderReader() {
+      pages = splitPages(state.rawText);
+      if (state.pageIndex >= pages.length) state.pageIndex = 0;
+
+      $("paperTo").textContent = state.to ? `ถึง ${state.to}` : "";
+      $("paperBody").textContent = pages[state.pageIndex];
+      $("paperSign").textContent = state.from ? `จาก ${state.from}` : "";
+
+      const hasNextPage = state.pageIndex < pages.length - 1;
+      $("btnFlip").classList.toggle("hidden", !hasNextPage);
+    }
+
+    function showReader() {
+      state.to = $("toInput").value.trim();
+      state.from = $("fromInput").value.trim();
+      state.rawText = $("msgInput").value;
+      state.pageIndex = 0;
+      renderReader();
+      $("builderView").classList.add("hidden");
+      $("readerView").classList.remove("hidden");
+    }
+
+    function showBuilder(openEnv = false) {
+      state.envelopeOpen = openEnv;
+      renderBuilderEnvelope();
+      $("readerView").classList.add("hidden");
+      $("builderView").classList.remove("hidden");
+    }
+
+    document.querySelectorAll("#themePicker [data-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.theme = btn.dataset.theme;
+        state.envelopeOpen = false;
+        renderBuilderEnvelope();
+      });
+    });
+
+    $("builderStage").addEventListener("click", () => {
+      state.envelopeOpen = !state.envelopeOpen;
+      renderBuilderEnvelope();
+    });
+
+    $("btnOpenLetter").addEventListener("click", showReader);
+    $("btnBackEnvelope").addEventListener("click", () => showBuilder(false));
+
+    $("btnFlip").addEventListener("click", () => {
+      if (state.pageIndex < pages.length - 1) {
+        state.pageIndex += 1;
+        renderReader();
+      }
+    });
+
+    $("btnBack").addEventListener("click", () => {
+      if (state.pageIndex > 0) {
+        state.pageIndex -= 1;
+        renderReader();
+      } else {
+        showBuilder(true);
+      }
+    });
+
+    $("btnCopyLink").addEventListener("click", async () => {
+      const payload = {
+        theme: state.theme,
+        to: $("toInput").value.trim(),
+        from: $("fromInput").value.trim(),
+        msg: $("msgInput").value
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const url = `${location.origin}${location.pathname}?letter=${encodeURIComponent(encoded)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("คัดลอกลิงก์แล้ว");
+      } catch (_) {
+        prompt("คัดลอกลิงก์นี้:", url);
+      }
+    });
+
+    // โหลดจากลิงก์ผู้รับถ้ามีพารามิเตอร์ ?letter=
+    const param = new URLSearchParams(location.search).get("letter");
+    if (param) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(param))));
+        state.theme = ENVELOPES[parsed.theme] ? parsed.theme : "white";
+        state.to = parsed.to || "";
+        state.from = parsed.from || "";
+        state.rawText = parsed.msg || "";
+        $("toInput").value = state.to;
+        $("fromInput").value = state.from;
+        $("msgInput").value = state.rawText;
+        showReader();
+      } catch (_) {
+        renderBuilderEnvelope();
+      }
+    } else {
+      renderBuilderEnvelope();
+    }
+  </script>
+</body>
+</html>
