@@ -70,7 +70,6 @@
       align-items: center;
     }
 
-    .row.between { justify-content: space-between; }
     .row.center { justify-content: center; }
 
     button {
@@ -121,6 +120,7 @@
       display: grid;
       gap: 14px;
       justify-items: center;
+      text-align: center;
     }
 
     .stage {
@@ -138,9 +138,18 @@
       height: 100%;
       object-fit: contain;
       filter: drop-shadow(0 16px 26px rgba(44, 34, 30, 0.14));
+      transition: transform 0.25s ease;
     }
 
-    /* กระดาษจดหมายฟีลวินเทจตามภาพแนบ */
+    .stage:hover img { transform: scale(1.02); }
+
+    .tap-hint {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+
+    /* กระดาษจดหมายฟีลวินเทจ */
     .vintage-paper {
       position: relative;
       background:
@@ -214,7 +223,7 @@
 </head>
 <body>
   <div class="app">
-    <!-- หน้า 1 (Builder): เห็นแค่ซองจดหมาย ไม่มีกระดาษข้อความติดมา -->
+    <!-- หน้า 1 (Builder): สำหรับคนเขียนสร้างจดหมายเท่านั้น -->
     <section id="builderView" class="card-shell">
       <h1 class="title">New Year Letter</h1>
       <div class="sub">เลือกซอง เขียนข้อความ แล้วส่งลิงก์</div>
@@ -222,7 +231,7 @@
       <div class="envelope-only">
         <div class="row center" id="themePicker">
           <button type="button" class="ghost active" data-theme="white">ซองขาว</button>
-          <button type="button" class="ghost" data-theme="wine">ซองแดง</button>
+          <button type="button" class="ghost" data-theme="wine">ซองแดงไวน์</button>
         </div>
 
         <div class="stage" id="builderStage" title="แตะเพื่อดูตอนเปิดซอง">
@@ -235,12 +244,26 @@
       <textarea id="msgInput" placeholder="เขียนคำอวยพรปีใหม่... (แบ่งหน้าได้ด้วย --- บนบรรทัดใหม่)"></textarea>
 
       <div class="nav-bar">
-        <button type="button" id="btnOpenLetter">เปิดหน้าจดหมาย</button>
+        <button type="button" id="btnPreviewLetter">พรีวิวหน้าผู้รับ</button>
         <button type="button" class="ghost" id="btnCopyLink">คัดลอกลิงก์</button>
       </div>
     </section>
 
-    <!-- หน้า 2 (Reader): กระดาษฟีลวินเทจ + ปุ่ม ย้อนกลับ / พลิก (ไม่แสดงเลขหน้า) -->
+    <!-- หน้า 2 (Recipient Envelope): หน้าซองสำหรับผู้รับ เห็นแค่ซองจดหมาย -->
+    <section id="recipientEnvView" class="card-shell hidden">
+      <div class="envelope-only">
+        <div class="stage" id="recipientStage" title="แตะเพื่อเปิดจดหมาย">
+          <img id="recipientEnvImg" src="" alt="ซองจดหมาย" />
+        </div>
+        <div class="tap-hint" id="recipientHint">แตะที่ซองเพื่อเปิดจดหมาย</div>
+        <div class="row center">
+          <button type="button" id="btnOpenFromEnv">เปิดซอง</button>
+          <button type="button" class="ghost hidden" id="btnBackToBuilder">กลับไปแก้ไข</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้า 3 (Reader): กระดาษฟีลวินเทจ + ปุ่ม ย้อนกลับ / พลิก (ไม่แสดงเลขหน้า) -->
     <section id="readerView" class="card-shell hidden">
       <article class="vintage-paper">
         <div>
@@ -279,9 +302,12 @@
 
     const $ = (id) => document.getElementById(id);
 
+    let isRecipientMode = false;
+
     let state = {
       theme: "white",
       envelopeOpen: false,
+      recipientEnvOpen: false,
       to: "",
       from: "Namu",
       rawText: "",
@@ -290,12 +316,31 @@
 
     let pages = [""];
 
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      bytes.forEach((b) => { binary += String.fromCharCode(b); });
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const binary = atob(b64);
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
     function splitPages(text) {
-      const chunks = text
+      const chunks = (text || "")
         .split(/\n\s*---\s*\n/g)
         .map((s) => s.trim())
         .filter(Boolean);
       return chunks.length ? chunks : ["สวัสดีปีใหม่ ขอให้ปีนี้ใจดีกับเธอเสมอ"];
+    }
+
+    function hideAllViews() {
+      $("builderView").classList.add("hidden");
+      $("recipientEnvView").classList.add("hidden");
+      $("readerView").classList.add("hidden");
     }
 
     function renderBuilderEnvelope() {
@@ -306,35 +351,49 @@
       });
     }
 
+    function renderRecipientEnvelope() {
+      const set = ENVELOPES[state.theme] || ENVELOPES.white;
+      $("recipientEnvImg").src = state.recipientEnvOpen ? set.open : set.closed;
+      $("recipientHint").textContent = state.recipientEnvOpen
+        ? "เปิดซองแล้ว แตะอีกครั้งเพื่ออ่านจดหมาย"
+        : "แตะที่ซองเพื่อเปิดจดหมาย";
+      $("btnOpenFromEnv").textContent = state.recipientEnvOpen ? "อ่านจดหมาย" : "เปิดซอง";
+      $("btnBackToBuilder").classList.toggle("hidden", isRecipientMode);
+    }
+
     function renderReader() {
       pages = splitPages(state.rawText);
       if (state.pageIndex >= pages.length) state.pageIndex = 0;
 
       $("paperTo").textContent = state.to ? ` ${state.to}` : "";
       $("paperBody").textContent = pages[state.pageIndex];
-      $("paperSign").textContent = state.from ? ` ${state.from}` : "";
+      $("paperSign").textContent = state.from ? `${state.from}` : "";
 
       const hasNextPage = state.pageIndex < pages.length - 1;
       $("btnFlip").classList.toggle("hidden", !hasNextPage);
     }
 
-    function showReader() {
-      state.to = $("toInput").value.trim();
-      state.from = $("fromInput").value.trim();
-      state.rawText = $("msgInput").value;
-      state.pageIndex = 0;
-      renderReader();
-      $("builderView").classList.add("hidden");
-      $("readerView").classList.remove("hidden");
-    }
-
-    function showBuilder(openEnv = false) {
-      state.envelopeOpen = openEnv;
+    function showBuilder() {
       renderBuilderEnvelope();
-      $("readerView").classList.add("hidden");
+      hideAllViews();
       $("builderView").classList.remove("hidden");
     }
 
+    function showRecipientEnvelope(openEnv = false) {
+      state.recipientEnvOpen = openEnv;
+      renderRecipientEnvelope();
+      hideAllViews();
+      $("recipientEnvView").classList.remove("hidden");
+    }
+
+    function showReader() {
+      state.pageIndex = 0;
+      renderReader();
+      hideAllViews();
+      $("readerView").classList.remove("hidden");
+    }
+
+    // สลับซองในหน้า Builder
     document.querySelectorAll("#themePicker [data-theme]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.theme = btn.dataset.theme;
@@ -348,8 +407,30 @@
       renderBuilderEnvelope();
     });
 
-    $("btnOpenLetter").addEventListener("click", showReader);
-    $("btnBackEnvelope").addEventListener("click", () => showBuilder(false));
+    // กดพรีวิวหน้าผู้รับ (เริ่มที่ซองปิด)
+    $("btnPreviewLetter").addEventListener("click", () => {
+      state.to = $("toInput").value.trim();
+      state.from = $("fromInput").value.trim();
+      state.rawText = $("msgInput").value;
+      showRecipientEnvelope(false);
+    });
+
+    // กดเปิดซองจากหน้าผู้รับ -> เปลี่ยนเป็นซองเปิด -> แตะอีกครั้งเข้าหน้ากระดาษ
+    function handleOpenEnvelope() {
+      if (!state.recipientEnvOpen) {
+        state.recipientEnvOpen = true;
+        renderRecipientEnvelope();
+      } else {
+        showReader();
+      }
+    }
+
+    $("recipientStage").addEventListener("click", handleOpenEnvelope);
+    $("btnOpenFromEnv").addEventListener("click", handleOpenEnvelope);
+    $("btnBackToBuilder").addEventListener("click", showBuilder);
+
+    // ปุ่มในหน้ากระดาษ
+    $("btnBackEnvelope").addEventListener("click", () => showRecipientEnvelope(false));
 
     $("btnFlip").addEventListener("click", () => {
       if (state.pageIndex < pages.length - 1) {
@@ -363,10 +444,11 @@
         state.pageIndex -= 1;
         renderReader();
       } else {
-        showBuilder(true);
+        showRecipientEnvelope(true);
       }
     });
 
+    // คัดลอกลิงก์
     $("btnCopyLink").addEventListener("click", async () => {
       const payload = {
         theme: state.theme,
@@ -374,7 +456,7 @@
         from: $("fromInput").value.trim(),
         msg: $("msgInput").value
       };
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const encoded = utf8ToBase64(JSON.stringify(payload));
       const url = `${location.origin}${location.pathname}?letter=${encodeURIComponent(encoded)}`;
       try {
         await navigator.clipboard.writeText(url);
@@ -384,24 +466,24 @@
       }
     });
 
-    // โหลดจากลิงก์ผู้รับถ้ามีพารามิเตอร์ ?letter=
+    // เช็กว่าเปิดจากลิงก์ผู้รับ (?letter=...) หรือไม่
     const param = new URLSearchParams(location.search).get("letter");
     if (param) {
       try {
-        const parsed = JSON.parse(decodeURIComponent(escape(atob(param))));
+        const parsed = JSON.parse(base64ToUtf8(decodeURIComponent(param)));
+        isRecipientMode = true;
         state.theme = ENVELOPES[parsed.theme] ? parsed.theme : "white";
         state.to = parsed.to || "";
         state.from = parsed.from || "";
         state.rawText = parsed.msg || "";
-        $("toInput").value = state.to;
-        $("fromInput").value = state.from;
-        $("msgInput").value = state.rawText;
-        showReader();
-      } catch (_) {
-        renderBuilderEnvelope();
+        showRecipientEnvelope(false);
+      } catch (e) {
+        isRecipientMode = false;
+        showBuilder();
       }
     } else {
-      renderBuilderEnvelope();
+      isRecipientMode = false;
+      showBuilder();
     }
   </script>
 </body>
