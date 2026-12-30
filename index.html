@@ -657,10 +657,10 @@
       const data = getFormData();
       const paper = $("previewPaper");
       paper.style.fontFamily = data.fontFamily;
-      $("previewTo").textContent = data.recipientName ? `ถึง ${data.recipientName}` : "";
+      $("previewTo").textContent = data.recipientName ? ` ${data.recipientName}` : "";
       $("previewDate").textContent = data.paperDate;
       $("previewBody").textContent = state.editorPages[state.editorPageIndex] || "";
-      $("previewSign").textContent = data.senderName ? `จาก ${data.senderName}` : "";
+      $("previewSign").textContent = data.senderName ? `${data.senderName}` : "";
     }
 
     function openEditor(letter = null) {
