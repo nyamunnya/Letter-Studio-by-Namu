@@ -377,12 +377,12 @@
 
             <div class="row-2">
               <div class="field-group">
-                <label for="recipientName">ถึง...</label>
-                <input id="recipientName" type="text" placeholder="เช่น คุณลูน่า" />
+                <label for="recipientName">จั่วหัวกระดาษ (ขึ้นตามที่พิมพ์)</label>
+                <input id="recipientName" type="text" placeholder="เช่น Dear Luna / คุณลูน่า" />
               </div>
               <div class="field-group">
-                <label for="senderName">จาก...</label>
-                <input id="senderName" type="text" value="Namu" />
+                <label for="senderName">ลงท้ายชื่อ (ขึ้นตามที่พิมพ์)</label>
+                <input id="senderName" type="text" placeholder="เช่น — Namu" value="Namu" />
               </div>
             </div>
 
@@ -589,8 +589,7 @@
 
     function normalizePagesFromLetter(letter) {
       if (letter && Array.isArray(letter.pages) && letter.pages.length > 0) {
-        const joined = letter.pages.join("\n---\n");
-        return splitPages(joined);
+        return splitPages(letter.pages.join("\n---\n"));
       }
       if (letter && typeof letter.content === "string" && letter.content.trim().length > 0) {
         return splitPages(letter.content);
@@ -606,8 +605,7 @@
       $("recipientOpenImg").src = set.open;
 
       document.querySelectorAll("#themePicker [data-theme]").forEach(btn => {
-        const active = btn.dataset.theme === state.theme;
-        btn.classList.toggle("btn-dark", active);
+        btn.classList.toggle("btn-dark", btn.dataset.theme === state.theme);
       });
       $("builderStage").classList.toggle("opening", state.builderOpen);
     }
@@ -643,7 +641,7 @@
         id: state.editingId || generateId(),
         theme: ENVELOPES[state.theme] ? state.theme : "white",
         recipientName: $("recipientName").value.trim(),
-        senderName: $("senderName").value.trim() || "Namu",
+        senderName: $("senderName").value.trim(),
         paperDate: $("paperDate").value.trim() || "New Year",
         fontFamily: $("fontFamily").value || '"Noto Serif Thai", Georgia, serif',
         pages,
@@ -657,10 +655,10 @@
       const data = getFormData();
       const paper = $("previewPaper");
       paper.style.fontFamily = data.fontFamily;
-      $("previewTo").textContent = data.recipientName ? ` ${data.recipientName}` : "";
+      $("previewTo").textContent = data.recipientName || "";
       $("previewDate").textContent = data.paperDate;
       $("previewBody").textContent = state.editorPages[state.editorPageIndex] || "";
-      $("previewSign").textContent = data.senderName ? `${data.senderName}` : "";
+      $("previewSign").textContent = data.senderName || "";
     }
 
     function openEditor(letter = null) {
@@ -671,7 +669,7 @@
       state.editorPageIndex = 0;
 
       $("recipientName").value = letter?.recipientName || "";
-      $("senderName").value = letter?.senderName || "Namu";
+      $("senderName").value = letter?.senderName ?? "Namu";
       $("paperDate").value = letter?.paperDate || "New Year";
       $("fontFamily").value = letter?.fontFamily || '"Noto Serif Thai", Georgia, serif';
       $("letterContent").value = state.editorPages[0] || "";
@@ -717,8 +715,8 @@
         card.innerHTML = `
           <div>
             <span class="badge">ID: ${item.id}</span>
-            <h3 style="margin:10px 0 4px;font-size:18px;">ถึง ${item.recipientName || "ผู้รับคนพิเศษ"}</h3>
-            <p style="margin:0;font-size:14px;color:var(--muted);">ผู้ส่ง: ${item.senderName || "Namu"}</p>
+            <h3 style="margin:10px 0 4px;font-size:18px;">${item.recipientName || "ผู้รับคนพิเศษ"}</h3>
+            <p style="margin:0;font-size:14px;color:var(--muted);">${item.senderName || "Namu"}</p>
           </div>
           <div class="row">
             <button class="btn btn-edit" style="padding:7px 14px;font-size:13px;">แก้ไข</button>
@@ -783,10 +781,10 @@
       const paper = $("readerPaper");
       paper.style.fontFamily = data.fontFamily || '"Noto Serif Thai", Georgia, serif';
 
-      $("paperTo").textContent = data.recipientName ? `ถึง ${data.recipientName}` : "";
+      $("paperTo").textContent = data.recipientName || "";
       $("paperDate").textContent = data.paperDate || "New Year";
       $("paperBody").textContent = state.readerPages[state.readerPageIndex] || "";
-      $("paperSign").textContent = data.senderName ? `จาก ${data.senderName}` : "";
+      $("paperSign").textContent = data.senderName || "";
 
       const hasNext = state.readerPageIndex < state.readerPages.length - 1;
       $("btnFlip").classList.toggle("hidden", !hasNext);
